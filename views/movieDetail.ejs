@@ -192,6 +192,13 @@
                 case "42589":
                     movie.name = "Bóng Đêm Kinh Hoàng";
                     break;
+                case "610150":
+                    movie.title = "Dragon Ball: Super Hero";
+                    break;
+                case "1061474":
+                    movie.title = "Siêu Nhân";
+                    movie.original_title = "Siêu Nhân";
+                    break;
             }
             const title = movie.title || movie.name || movie.original_title || movie.original_name;
             const year = (movie.release_date || movie.first_air_date || 'N/A').split('-')[0];
@@ -244,7 +251,7 @@
 
             const seen = new Set();
             const result = [];
-
+            console.log('Tìm KKPHIM với các query:', queries);
             for (const q of queries) {
                 try {
                     const res = await fetch(`${KKPHIM_BASE}/v1/api/tim-kiem?keyword=${encodeURIComponent(q)}`);
@@ -255,7 +262,6 @@
                         if (seen.has(item.slug)) continue;
                         const s = (item.slug + ' ' + item.name).toLowerCase();
 
-                        // Bỏ qua nếu slug thuộc phần khác rõ ràng
                         let otherPart = false;
                         for (let p = 1; p <= 20; p++) {
                             if (p === seasonNum) continue;
@@ -270,7 +276,6 @@
                         const shortOrig = origTitle.toLowerCase().slice(0, 8);
                         if (!s.includes(shortVI) && !s.includes(shortOrig) && result.length > 0) continue;
 
-                        // Detect số phần
                         let partNum = seasonNum;
                         const pm = s.match(/phan[-_ ]?(\d+)|season[-_ ]?(\d+)/);
                         if (pm) partNum = parseInt(pm[1] || pm[2]);
