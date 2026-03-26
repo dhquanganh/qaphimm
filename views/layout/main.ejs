@@ -4,34 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trộm Phim</title>
+    <title>Quang Anh Phim</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
 <body>
     <%- include("../partials/header") %>
-    <%- body %>
-    <%- include("../partials/footer") %>
+        <%- body %>
+            <%- include("../partials/footer") %>
 </body>
 
 </html>
 
 <script>
-    const API_KEY = '17409b8620a1b64c8f444a06b2788a41'; // Thay bằng API Key của bạn
+    const API_KEY = '17409b8620a1b64c8f444a06b2788a41';
     const BASE_URL = 'https://api.themoviedb.org/3';
     const IMG_URL = 'https://image.tmdb.org/t/p/w500';
 
-    // Các endpoint (đường dẫn lấy dữ liệu)
     const endpoints = {
-            trending: `${BASE_URL}/trending/movie/day?api_key=${API_KEY}&language=vi-VN`,
-            topRated: `${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=vi-VN`,
-            newest: `${BASE_URL}/movie/now_playing?api_key=${API_KEY}&language=vi-VN`,
-            newAnimeTV: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=16&with_original_language=ja&sort_by=popularity.desc&language=vi-VN`,
-            newAnimeMovie: `${BASE_URL}/discover/movie?api_key=${API_KEY}&with_genres=16&with_original_language=ja&sort_by=popularity.desc&language=vi-VN`,
+        trending: `${BASE_URL}/trending/movie/day?api_key=${API_KEY}&language=vi-VN`,
+        topRated: `${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=vi-VN`,
+        newest: `${BASE_URL}/movie/now_playing?api_key=${API_KEY}&language=vi-VN`,
+        newAnimeTV: `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=16&with_original_language=ja&sort_by=popularity.desc&language=vi-VN`,
+        newAnimeMovie: `${BASE_URL}/discover/movie?api_key=${API_KEY}&with_genres=16&with_original_language=ja&sort_by=popularity.desc&language=vi-VN`,
     };
 
-    // Hàm lấy dữ liệu và hiển thị
     async function fetchMovies(url, containerId) {
         try {
             const response = await fetch(url);
@@ -39,13 +37,12 @@
             const movies = data.results;
 
             const container = document.getElementById(containerId);
-            container.innerHTML = ''; // Xóa trạng thái loading
+            container.innerHTML = '';
 
             movies.slice(0, 18).forEach(movie => {
                 const movieEl = document.createElement('div');
                 movieEl.classList.add('movie-card');
 
-                // Cấu trúc card phim
                 movieEl.innerHTML = `
                 <a style="text-decoration: none; color: white;" href="movie?id=${movie.id}&type=${movie.title ? 'movie' : 'tv'}">
                     <img src="${IMG_URL + movie.poster_path}" alt="${movie.title || movie.name}">
@@ -69,7 +66,7 @@
         try {
             const response = await fetch(NOW_PLAYING_URL);
             const data = await response.json();
-            const movies = data.results.slice(0, 10); // Lấy 5 phim đầu tiên
+            const movies = data.results.slice(0, 10);
 
             const wrapper = document.getElementById('slider-wrapper');
             const dotsContainer = document.getElementById('slider-dots');
@@ -79,7 +76,7 @@
                 const slide = document.createElement('div');
                 slide.className = `slide ${index === 0 ? 'active' : ''}`;
                 slide.style.backgroundImage = `url('https://image.tmdb.org/t/p/original${movie.backdrop_path}')`;
-                
+
                 slide.innerHTML = `
                     <div class="hero-content">
                         <h1>${movie.title || movie.name}</h1>
@@ -94,7 +91,6 @@
             `;
                 wrapper.appendChild(slide);
 
-                // Tạo Dot
                 const dot = document.createElement('div');
                 dot.className = `dot ${index === 0 ? 'active' : ''}`;
                 dot.onclick = () => goToSlide(index);
@@ -128,13 +124,11 @@
     }
 
     function setupAutoSlide() {
-        setInterval(() => changeSlide(1), 5000); // Tự động lật sau 5 giây
+        setInterval(() => changeSlide(1), 5000);
     }
 
-    // Gọi hàm khởi tạo
     initHeroSlider();
 
-    // Gọi hàm khi trang web tải xong
     document.addEventListener('DOMContentLoaded', () => {
         fetchMovies(endpoints.trending, 'trending-grid');
         fetchMovies(endpoints.topRated, 'top-rated-grid');

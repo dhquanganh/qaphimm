@@ -27,7 +27,6 @@
     const movieGrid = document.getElementById('movie-list-grid');
     const loadMoreBtn = document.getElementById('btn-load-more');
 
-    // 1. Hàm lấy dữ liệu
     async function fetchMovies(category, page = 1) {
         const url = `${BASE_URL}/movie/${category}?api_key=${API_KEY}&language=vi-VN&page=${page}`;
         try {
@@ -39,9 +38,8 @@
         }
     }
 
-    // 2. Hàm hiển thị phim
     function displayMovies(movies, isNewCategory) {
-        if (isNewCategory) movieGrid.innerHTML = ''; // Xóa hết nếu đổi tab
+        if (isNewCategory) movieGrid.innerHTML = '';
 
         movies.forEach(movie => {
             const card = document.createElement('div');
@@ -63,24 +61,18 @@
         });
     }
 
-    // 3. Hàm đổi danh mục
     function changeCategory(category, element) {
         currentCategory = category;
         currentPage = 1;
 
-        // Đổi màu nút active
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         element.classList.add('active');
 
         fetchMovies(currentCategory, currentPage);
     }
-
-    // 4. Sự kiện Load More
     loadMoreBtn.addEventListener('click', () => {
         currentPage++;
         fetchMovies(currentCategory, currentPage);
     });
-
-    // Khởi tạo lần đầu
     fetchMovies('popular');
 </script>

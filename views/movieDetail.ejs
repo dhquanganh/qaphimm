@@ -141,20 +141,15 @@
         let currentEp = 1;
         let currentSea = 1;
 
-        // ====== KKPHIM State ======
-        let kkphimServers = [];   // servers của slug đang active
+        let kkphimServers = [];
         let kkphimFound = false;
         let currentKKEpIndex = 0;
         let currentKKSlug = null;
 
-        // Cache
-        const kkphimSlugCache = {};   // tmdbSeason -> [ {slug, name, part} ]
-        const kkphimServerCache = {};   // slug       -> [ {server_name, episodes:[]} ]
-        const kkphimSlugPartMap = {};   // slug       -> part number (= TMDB season number)
+        const kkphimSlugCache = {};
+        const kkphimServerCache = {};
+        const kkphimSlugPartMap = {};
 
-        // =====================================================================
-        //  TMDB – chỉ dùng cho info phim (title, poster, cast, photos...), KHÔNG dùng episodes
-        // =====================================================================
         async function fetchMovieDetails() {
             const url = `${BASE_URL}/${mediaType}/${movieId}?api_key=${API_KEY}&language=vi-VN&append_to_response=credits,reviews,images&include_image_language=en,null`;
             try {
@@ -162,12 +157,10 @@
                 currentMovieData = await res.json();
                 renderMovieDetails(currentMovieData);
                 renderPhotos(currentMovieData.images?.backdrops || []);
-                // Nếu là TV → tìm KKPHIM và render episode list từ KK
                 if (mediaType === 'tv') {
                     document.getElementById('episodes-section').style.display = 'block';
                     await fetchKKPhimAndRenderSeasons(currentMovieData);
                 } else {
-                    // Phim lẻ: tìm luôn
                     fetchKKPhim(currentMovieData);
                 }
             } catch (e) {
@@ -235,9 +228,6 @@
             }
         }
 
-        // =====================================================================
-        //  KKPHIM – tìm tất cả slug của phim (TV: theo season; movie: 1 slug)
-        // =====================================================================
         async function findKKPhimSlugs(movie, seasonNum) {
             if (kkphimSlugCache[seasonNum]) return kkphimSlugCache[seasonNum];
 
@@ -291,8 +281,7 @@
             return result;
         }
 
-        // Cache ảnh KKPHIM theo slug
-        const kkphimImageCache = {};  // slug -> { thumb_url, poster_url }
+        const kkphimImageCache = {};
 
         async function loadKKPhimBySlug(slug) {
             if (kkphimServerCache[slug]) {
@@ -317,7 +306,6 @@
                 }));
                 kkphimServerCache[slug] = servers;
 
-                // Lưu cache ảnh từ KKPHIM
                 const movie = data.movie || data;
                 kkphimImageCache[slug] = {
                     thumb_url: movie.thumb_url || movie.thumbUrl || null,
@@ -333,24 +321,21 @@
             } catch (e) { return false; }
         }
 
-        // Cập nhật backdrop hero và photos khi đổi slug KKPHIM
+
         function updateHeroFromKK(slug) {
             const img = kkphimImageCache[slug];
             if (!img) return;
 
             const hero = document.getElementById('movie-hero');
 
-            // Ưu tiên thumb_url (landscape) làm backdrop, fallback poster
             const backdrop = img.thumb_url || img.poster_url;
             if (backdrop && hero) {
                 hero.style.backgroundImage = `url(${backdrop})`;
             }
 
-            // Cập nhật photo grid bằng ảnh KKPHIM nếu có
             const photoContainer = document.getElementById('photo-list');
             if (photoContainer && (img.thumb_url || img.poster_url)) {
                 const imgs = [img.thumb_url, img.poster_url].filter(Boolean);
-                // Chỉ ghi đè nếu chưa có ảnh TMDB (hoặc đang đổi season)
                 const existing = photoContainer.querySelectorAll('img');
                 if (existing.length === 0) {
                     photoContainer.innerHTML = imgs.map(src => `
@@ -361,7 +346,6 @@
             }
         }
 
-        // Phim lẻ: tìm 1 slug và load
         async function fetchKKPhim(movie) {
             setKKStatus('⏳ Đang tìm Vietsub...');
             const slugs = await findKKPhimSlugs(movie, 1);
@@ -370,7 +354,6 @@
                 const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
                 if (vidsrcBtn) { vidsrcBtn.style.display = ''; }
                 updateServerButtons();
-                // Phim lẻ: phát vidsrc luôn
                 const ifr = document.getElementById('movie-player-fallback');
                 if (ifr) { ifr.style.display = 'block'; ifr.src = `https://vidsrcme.ru/embed/movie?tmdb=${movieId}`; }
                 return;
@@ -380,18 +363,14 @@
             setKKStatus(ok ? '✅ ' + slugs[0].name : '⚠️ Không có link embed.');
         }
 
-        // =====================================================================
-        //  TV – tìm tất cả phần KKPHIM, render season selector + episode list
-        // =====================================================================
         async function fetchKKPhimAndRenderSeasons(movie) {
             showKKSearching(true);
             setKKStatus('⏳ Đang tìm danh sách phần...');
 
-            // Tìm slug cho season/phần 1 trước, rồi tìm thêm các phần tiếp theo
             const allSlugs = [];
             for (let s = 1; s <= 20; s++) {
                 const slugs = await findKKPhimSlugs(movie, s);
-                if (slugs.length === 0) break; // không còn phần nào nữa
+                if (slugs.length === 0) break;
                 for (const sl of slugs) {
                     if (!allSlugs.find(x => x.slug === sl.slug)) allSlugs.push(sl);
                 }
@@ -408,12 +387,10 @@
                 return;
             }
 
-            // Lưu map slug → part number
             allSlugs.forEach((sl, i) => {
                 kkphimSlugPartMap[sl.slug] = sl.part || (i + 1);
             });
 
-            // Render season dropdown từ KKPHIM slugs
             const sel = document.getElementById('season-select');
             sel.innerHTML = allSlugs.map(sl =>
                 `<option value="${sl.slug}">${sl.name}</option>`
@@ -424,7 +401,6 @@
             await onKKPartChange(allSlugs[0].slug);
         }
 
-        // Cache TMDB episode thumbs: tmdbThumbCache[seasonNum] = { epNum: still_path }
         const tmdbThumbCache = {};
 
         async function fetchTmdbThumbs(seasonNum) {
@@ -441,13 +417,11 @@
             } catch (e) { return {}; }
         }
 
-        // Detect số tập từ tên KKPHIM (vd: "Tập 3" → 3, "EP 03" → 3)
         function parseEpNum(name) {
             const m = name.match(/(\d+)/);
             return m ? parseInt(m[1]) : null;
         }
 
-        // Khi user chọn phần từ dropdown (hoặc auto load)
         async function onKKPartChange(slug) {
             currentKKEpIndex = 0;
             showKKSearching(true);
@@ -465,10 +439,8 @@
             setKKStatus('✅ ' + name);
             updateServerButtons();
 
-            // Render ngay với placeholder, rồi điền thumb sau
             renderKKEpisodeList({});
 
-            // Fetch TMDB thumbs dùng đúng season number của slug này
             if (mediaType === 'tv') {
                 const tmdbSeason = kkphimSlugPartMap[slug] || currentSea;
                 currentSea = tmdbSeason;
@@ -477,12 +449,10 @@
                 });
             }
 
-            // Cập nhật player nếu embed đang mở
             const embedVisible = document.getElementById('embed-container').style.display !== 'none';
             if (embedVisible) renderKKPhimEpList(0);
         }
 
-        // Render danh sách tập bên dưới (episode cards) từ KKPHIM + thumb TMDB
         function renderKKEpisodeList(thumbMap = {}) {
             const container = document.getElementById('episodes-list');
             if (!kkphimFound || kkphimServers.length === 0) {
@@ -511,7 +481,6 @@
             }).join('');
         }
 
-        // Click episode card → mở player và phát
         function playKKEpFromCard(epIndex) {
             currentKKEpIndex = epIndex;
             document.getElementById('hero-overlay').style.display = 'none';
@@ -522,9 +491,6 @@
             switchServer(0, firstBtn);
         }
 
-        // =====================================================================
-        //  Player – ep list bên trong embed container
-        // =====================================================================
         function setKKStatus(msg) {
             const el = document.getElementById('kkphim-status');
             if (el) el.innerText = msg;
@@ -575,15 +541,10 @@
             });
         }
 
-        // =====================================================================
-        //  Server switcher
-        // =====================================================================
-        // Cập nhật tên các server button theo danh sách server KKPHIM
         function updateServerButtons() {
             const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
 
             if (!kkphimFound || kkphimServers.length === 0) {
-                // Không có KKPHIM → ẩn hết KK buttons, hiện vidsrc
                 for (let i = 0; i < 3; i++) {
                     const btn = document.getElementById('srv-btn-' + i);
                     if (btn) btn.style.display = 'none';
@@ -592,7 +553,6 @@
                 return;
             }
 
-            // Có KKPHIM → hiện/ẩn đúng số server, ẩn vidsrc
             kkphimServers.forEach((sv, i) => {
                 const btn = document.getElementById('srv-btn-' + i);
                 if (btn) {
@@ -624,7 +584,6 @@
             if (btnElement) btnElement.classList.add('active');
         }
 
-        // serverIndex: 0-based index của kkphimServers
         function switchServer(serverIndex, btnElement) {
             const ifr = document.getElementById('movie-player-fallback');
             const kkEpList = document.getElementById('kkphim-ep-list');
@@ -640,7 +599,6 @@
                 }
                 if (!url) setKKStatus('⚠️ Server này không có link, thử server khác.');
             } else {
-                // Không đủ server KKPHIM → fallback vidsrc
                 kkEpList.style.display = 'none';
                 const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
                 if (vidsrcBtn) vidsrcBtn.style.display = '';
@@ -655,9 +613,6 @@
             if (btnElement) btnElement.classList.add('active');
         }
 
-        // =====================================================================
-        //  Play Now button
-        // =====================================================================
         document.getElementById('btn-play-now').onclick = () => {
             if (mediaType === 'tv') {
                 playKKEpFromCard(0);
@@ -669,9 +624,6 @@
             }
         };
 
-        // =====================================================================
-        //  Photos
-        // =====================================================================
         function renderPhotos(backdrops) {
             const el = document.getElementById('photo-list');
             if (!backdrops.length) { el.innerHTML = '<p>Không có ảnh.</p>'; return; }
