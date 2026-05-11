@@ -1,0 +1,388 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #0a0c10;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0e0e0;
+}
+
+main {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Movie Hero Section */
+.movie-hero {
+    position: relative;
+    height: 65vh;
+    min-height: 480px;
+    background-size: cover;
+    background-position: center 20%;
+    background-repeat: no-repeat;
+    background-color: #121212;
+    transition: all 0.3s ease;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0.4) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2rem 5%;
+}
+
+.hero-info-center {
+    max-width: 650px;
+}
+
+.hero-info-center h1 {
+    font-size: 3.2rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.tagline {
+    font-size: 1rem;
+    color: #ccc;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn-play-now {
+    background: #e50914;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: white;
+    border-radius: 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 4px 12px rgba(229, 9, 20, 0.3);
+}
+
+.btn-play-now:hover {
+    background: #f6121d;
+    transform: scale(1.02);
+}
+
+.action-icons button {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: 0.2s;
+}
+
+.action-icons button:hover {
+    background: #e50914;
+}
+
+/* Container two columns */
+.detail-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2rem 5%;
+}
+
+.col-left {
+    flex: 3;
+    min-width: 260px;
+}
+
+.col-right {
+    flex: 1.2;
+    min-width: 240px;
+}
+
+.card-section {
+    background: #15171c;
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.card-section h2,
+.card-section h3 {
+    margin-bottom: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    border-left: 4px solid #e50914;
+    padding-left: 12px;
+}
+
+.card-section h2 {
+    font-size: 1.8rem;
+    margin-top: 0;
+}
+
+.info-sidebar {
+    background: #15171c;
+    border-radius: 20px;
+    padding: 1.5rem;
+}
+
+.info-item {
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid #2a2e36;
+    padding-bottom: 0.8rem;
+}
+
+.info-item label {
+    display: block;
+    font-size: 0.85rem;
+    color: #aaa;
+    margin-bottom: 6px;
+}
+
+.info-item p,
+.rating-box,
+.tags {
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+.tags span {
+    background: #252a33;
+    padding: 5px 10px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    display: inline-block;
+    margin: 4px 6px 4px 0;
+}
+
+.rating-box i {
+    margin-right: 6px;
+}
+
+/* Cast grid */
+.cast-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.cast-item {
+    width: 100px;
+    text-align: center;
+}
+
+.cast-item p {
+    font-size: 0.8rem;
+    margin-top: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Photo grid */
+.photo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.photo-item {
+    width: 120px;
+    height: 170px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #1e1e2a;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.photo-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-item:hover {
+    transform: scale(0.98);
+    opacity: 0.9;
+}
+
+/* Modal for photo */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.95);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    max-width: 85%;
+    max-height: 85%;
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+}
+
+/* EPISODES SECTION - chỉ Vietsub, loại bỏ thuyết minh */
+.episodes-section {
+    display: none;
+}
+
+.episodes-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.episode-card {
+    background: #20232b;
+    border-radius: 12px;
+    padding: 8px 16px;
+    min-width: 90px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid #2f3540;
+}
+
+.episode-card:hover {
+    background: #e50914;
+    transform: translateY(-2px);
+}
+
+.episode-card.active {
+    background: #e50914;
+    border-color: white;
+    box-shadow: 0 0 8px #e50914;
+}
+
+.episode-card-info p {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.season-selector {
+    margin: 10px 0 5px 0;
+}
+
+#season-select {
+    background: #20232b;
+    color: white;
+    border: 1px solid #3a3f4b;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    outline: none;
+    cursor: pointer;
+}
+
+/* embed container & player */
+#embed-container {
+    margin: 5% 5% 20px 0%;
+    background: #000;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.player-wrapper {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    /* 16:9 */
+    background: black;
+}
+
+#movie-player-fallback {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.server-control {
+    background: #101114;
+    padding: 12px 18px;
+    border-radius: 14px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
+
+.server-control p {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+.server-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.srv-btn {
+    background: #252a33;
+    border: none;
+    color: #ddd;
+    padding: 6px 18px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.srv-btn.active {
+    background: #e50914;
+    color: white;
+}
+
+/* reviews */
+.reviews-container {
+    color: #bbb;
+}
+
+/* responsive */
+@media (max-width: 780px) {
+    .hero-info-center h1 {
+        font-size: 2rem;
+    }
+
+    .movie-hero {
+        height: 50vh;
+        min-height: 380px;
+    }
+
+    .detail-content {
+        padding: 1rem;
+    }
+}

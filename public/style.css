@@ -498,17 +498,33 @@ nav ul li a.active {
 
 /* Responsive */
 /* Mặc định cho Desktop giữ nguyên */
-#navbar { display: flex; align-items: center; justify-content: space-between; padding: 15px 5%; }
-.menu-toggle { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+#navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 5%;
+}
+
+.menu-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
 
 /* Mobile (Màn hình dưới 768px) */
 @media (max-width: 768px) {
-    .menu-toggle { display: block; }
-    
+    .menu-toggle {
+        display: block;
+    }
+
     #nav-menu {
         position: fixed;
         top: 60px;
-        left: -100%; /* Ẩn menu ra ngoài màn hình */
+        left: -100%;
+        /* Ẩn menu ra ngoài màn hình */
         width: 100%;
         height: 100vh;
         background: #0f0f0f;
@@ -516,7 +532,11 @@ nav ul li a.active {
         z-index: 1000;
     }
 
-    #nav-menu.active { left: 0; } /* Hiện menu */
+    #nav-menu.active {
+        left: 0;
+    }
+
+    /* Hiện menu */
 
     #nav-menu ul {
         display: flex;
@@ -526,6 +546,7 @@ nav ul li a.active {
         gap: 20px;
     }
 }
+
 @media (max-width: 768px) {
     .footer-links {
         display: grid;
@@ -802,27 +823,31 @@ nav ul li a.active {
     color: #fff;
     margin: 0;
     font-weight: bold;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 /* Kéo phần video xuống một chút và căn giữa */
 #embed-container {
     display: none;
-    position: relative; /* Sửa lại từ absolute nếu cần */
+    position: relative;
+    /* Sửa lại từ absolute nếu cần */
     width: 100%;
-    margin-top: 9%; /* --- KÉO XUỐNG 20px --- */
+    margin-top: 9%;
+    /* --- KÉO XUỐNG 20px --- */
     margin-bottom: 30px;
-    padding: 0 4%; /* Khoảng cách hai bên */
+    padding: 0 4%;
+    /* Khoảng cách hai bên */
     box-sizing: border-box;
 }
 
 .player-wrapper {
     position: relative;
-    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    padding-bottom: 56.25%;
+    /* 16:9 Aspect Ratio */
     height: 0;
     overflow: hidden;
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
 }
 
 #movie-player-fallback {
@@ -841,17 +866,20 @@ nav ul li a.active {
     padding: 15px;
     border-radius: 8px;
 }
+
 .server-control p {
     color: #ccc;
     font-size: 14px;
     margin-bottom: 12px;
 }
+
 .server-list {
     display: flex;
     justify-content: center;
     gap: 10px;
     flex-wrap: wrap;
 }
+
 .srv-btn {
     background: #333;
     color: white;
@@ -862,15 +890,19 @@ nav ul li a.active {
     font-weight: 500;
     transition: all 0.3s ease;
 }
+
 .srv-btn:hover {
     background: #444;
     border-color: #ff0000;
 }
+
 .srv-btn.active {
-    background: #ff0000; /* Màu đỏ nổi bật */
+    background: #ff0000;
+    /* Màu đỏ nổi bật */
     border-color: #ff0000;
     box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
 }
+
 /*  */
 
 /* episode  */
@@ -927,20 +959,25 @@ nav ul li a.active {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
 .episode-card-info span {
     font-size: 0.75rem;
     color: #aaa;
 }
+
 /* end episode */
 
 /* search movie  */
 /* Container cha để căn giữa thanh search */
 .search-container-center {
     display: flex;
-    justify-content: center; /* Căn ngang giữa */
-    align-items: center;    /* Căn dọc giữa */
+    justify-content: center;
+    /* Căn ngang giữa */
+    align-items: center;
+    /* Căn dọc giữa */
     width: 100%;
-    padding: 15% 0;        /* Khoảng cách trên dưới */
+    padding: 15% 0;
+    /* Khoảng cách trên dưới */
 }
 
 /* Thanh tìm kiếm - Làm TO RA */
@@ -948,15 +985,18 @@ nav ul li a.active {
     position: relative;
     display: flex;
     align-items: center;
-    background-color: rgba(255, 255, 255, 0.1);                
+    background-color: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 50px;
-    padding: 10px 20px; /* Tăng padding để box cao hơn */
+    padding: 10px 20px;
+    /* Tăng padding để box cao hơn */
     transition: all 0.3s ease;
-    
+
     /* --- LÀM TO RA --- */
-    width: 91%; /* Tăng chiều rộng lên */
-    max-width: 91%; /* Đảm bảo không bị tràn trên mobile */
+    width: 91%;
+    /* Tăng chiều rộng lên */
+    max-width: 91%;
+    /* Đảm bảo không bị tràn trên mobile */
 }
 
 /* Input to hơn */
@@ -965,7 +1005,8 @@ nav ul li a.active {
     border: none;
     color: #fff;
     padding: 10px;
-    font-size: 1.2rem; /* Tăng cỡ chữ */
+    font-size: 1.2rem;
+    /* Tăng cỡ chữ */
     width: 100%;
     outline: none;
 }
@@ -976,7 +1017,8 @@ nav ul li a.active {
     border: none;
     color: #fff;
     cursor: pointer;
-    font-size: 1.2rem; /* Tăng cỡ icon */
+    font-size: 1.2rem;
+    /* Tăng cỡ icon */
     padding: 10px;
     transition: color 0.3s;
 }
@@ -990,11 +1032,13 @@ nav ul li a.active {
     border: 1px solid #333;
     border-radius: 10px;
     margin-top: 10px;
-    display: none; /* Mặc định ẩn */
+    display: none;
+    /* Mặc định ẩn */
     z-index: 1000;
     max-height: 400px;
-    overflow-y: auto; /* Cuộn dọc nếu nhiều kết quả */
-    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    overflow-y: auto;
+    /* Cuộn dọc nếu nhiều kết quả */
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
 }
 
 .dropdown-item {
@@ -1068,7 +1112,7 @@ nav ul li a.active {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.9);
+    background-color: rgba(0, 0, 0, 0.9);
     justify-content: center;
     align-items: center;
 }
@@ -1082,7 +1126,9 @@ nav ul li a.active {
 /* end photo movie detail  */
 
 /* movie list */
-.movie-list-section { padding: 9% 1%; }
+.movie-list-section {
+    padding: 9% 1%;
+}
 
 .list-header {
     display: flex;
@@ -1102,7 +1148,8 @@ nav ul li a.active {
     transition: 0.3s;
 }
 
-.filter-tabs .tab-btn.active, .filter-tabs .tab-btn:hover {
+.filter-tabs .tab-btn.active,
+.filter-tabs .tab-btn:hover {
     background: #E50914;
     border-color: #E50914;
 }
@@ -1157,7 +1204,7 @@ nav ul li a.active {
     position: absolute;
     top: 10px;
     right: 10px;
-    background: rgba(0,0,0,0.7);
+    background: rgba(0, 0, 0, 0.7);
     color: #ffb400;
     padding: 4px 8px;
     border-radius: 5px;
@@ -1189,28 +1236,32 @@ nav ul li a.active {
 /* author  */
 .author-page {
     /* Thiết lập chiều cao tối thiểu bằng toàn bộ màn hình */
-    min-height: 100vh; 
-    
+    min-height: 100vh;
+
     /* Sử dụng Flexbox để căn giữa */
     display: flex;
-    justify-content: center; /* Căn giữa theo chiều ngang */
-    align-items: center;     /* Căn giữa theo chiều dọc */
-    
+    justify-content: center;
+    /* Căn giữa theo chiều ngang */
+    align-items: center;
+    /* Căn giữa theo chiều dọc */
+
     background: #0f0f0f;
-    padding: 20px; /* Thêm padding để không bị dính sát mép trên mobile */
+    padding: 20px;
+    /* Thêm padding để không bị dính sát mép trên mobile */
     box-sizing: border-box;
 }
 
 .author-card {
     width: 100%;
-    max-width: 500px; /* Độ rộng tối đa của card */
+    max-width: 500px;
+    /* Độ rộng tối đa của card */
     background: #1a1a1a;
     border-radius: 24px;
     padding: 40px;
     text-align: center;
     border: 1px solid #333;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-    
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+
     /* Hiệu ứng xuất hiện mượt mà */
     animation: fadeInUp 0.8s ease-out;
 }
@@ -1221,6 +1272,7 @@ nav ul li a.active {
         opacity: 0;
         transform: translateY(30px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -1233,7 +1285,8 @@ nav ul li a.active {
     margin: 0 auto 20px;
     border-radius: 50%;
     padding: 5px;
-    background: linear-gradient(45deg, #E50914, #ffb400); /* Viền màu gradient */
+    background: linear-gradient(45deg, #E50914, #ffb400);
+    /* Viền màu gradient */
 }
 
 .author-avatar img {
@@ -1264,8 +1317,15 @@ nav ul li a.active {
     padding-top: 20px;
 }
 
-.author-bio h3 { color: #fff; margin-bottom: 10px; }
-.author-bio p { color: #ccc; line-height: 1.6; }
+.author-bio h3 {
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+.author-bio p {
+    color: #ccc;
+    line-height: 1.6;
+}
 
 /* Social Icons */
 .author-socials {
@@ -1292,10 +1352,21 @@ nav ul li a.active {
     transform: translateY(-5px);
 }
 
-.fb:hover { background: #1877F2; }
-.ig:hover { background: #E4405F; }
-.yt:hover { background: #FF0000; }
-.gh:hover { background: #333; }
+.fb:hover {
+    background: #1877F2;
+}
+
+.ig:hover {
+    background: #E4405F;
+}
+
+.yt:hover {
+    background: #FF0000;
+}
+
+.gh:hover {
+    background: #333;
+}
 
 .btn-contact {
     display: inline-block;
@@ -1312,4 +1383,5 @@ nav ul li a.active {
     background: #b20710;
     box-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
 }
+
 /* end author  */

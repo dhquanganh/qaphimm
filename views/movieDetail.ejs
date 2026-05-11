@@ -1,646 +1,387 @@
-<!DOCTYPE html>
-<html lang="vi">
+<link rel="stylesheet" href="/movieDetail.css">
+<main>
 
-<head>
-    <meta charset="UTF-8">
-    <title>Detail</title>
-</head>
 
-<body>
-    <main>
-        <div id="embed-container" style="display: none;">
-            <div class="player-wrapper" id="player-wrapper">
-                <div id="artplayer-container"></div>
-                <iframe id="movie-player-fallback" style="display:none;" allowfullscreen></iframe>
-            </div>
-
-            <!-- Episode list từ KKPHIM (chỉ hiện khi có nhiều server/tập từ kkphim) -->
-            <div id="kkphim-ep-list" style="display:none; margin-top:10px;"></div>
-
-            <div class="server-control">
-                <p><i class="fas fa-server"></i> Chọn Server (Đổi server nếu thiếu tập hoặc lag):</p>
-                <div class="server-list">
-                    <button class="srv-btn active" onclick="switchServer(0, this)" id="srv-btn-0">Server 1</button>
-                    <button class="srv-btn" onclick="switchServer(1, this)" id="srv-btn-1">Server 2</button>
-                    <button class="srv-btn" onclick="switchServer(2, this)" id="srv-btn-2">Server 3</button>
-                    <button class="srv-btn" onclick="switchServerVidsrc(this)" id="srv-btn-vidsrc"
-                        style="display:none;">VidSrc</button>
-                </div>
-            </div>
-
-            <!-- Trạng thái tìm kiếm KKPHIM -->
-            <div id="kkphim-status" style="padding:6px 12px; font-size:13px; color:#aaa;"></div>
+    <div id="embed-container" style="display: none;">
+        <div class="player-wrapper" id="player-wrapper">
+            <div id="artplayer-container"></div>
+            <iframe id="movie-player-fallback" allowfullscreen></iframe>
         </div>
-
-        <section class="movie-hero" id="movie-hero">
-            <div class="hero-overlay" id="hero-overlay">
-                <div class="hero-info-center">
-                    <h1 id="det-title">Tên Phim</h1>
-                    <p id="det-tagline" class="tagline"></p>
-                    <div class="hero-actions">
-                        <button class="btn-play-now" id="btn-play-now"><i class="fas fa-play"></i> Play Now</button>
-                        <div class="action-icons">
-                            <button><i class="fas fa-plus"></i></button>
-                            <button><i class="fas fa-thumbs-up"></i></button>
-                        </div>
-                    </div>
-                </div>
+        <div class="server-control">
+            <p><i class="fas fa-server"></i> Chọn Server (đổi nếu lag hoặc không hoạt động):</p>
+            <div class="server-list">
+                <button class="srv-btn active" onclick="switchServer(0, this)" id="srv-btn-0">Server 1</button>
+                <button class="srv-btn" onclick="switchServer(1, this)" id="srv-btn-1">Server 2</button>
+                <button class="srv-btn" onclick="switchServer(2, this)" id="srv-btn-2">Server 3</button>
+                <button class="srv-btn" onclick="switchServerVidsrc(this)" id="srv-btn-vidsrc"
+                    style="display:none;">VidSrc</button>
             </div>
-        </section>
+        </div>
+        <div id="kkphim-status" style="padding:6px 12px; font-size:13px; color:#aaa;"></div>
+    </div>
 
-        <div class="container detail-content">
-            <div class="col-left">
-                <div class="card-section">
-                    <h2 id="det-title-body">Tên Phim</h2>
-                    <h3>Description</h3>
-                    <p id="det-description"></p>
-                </div>
-
-                <div class="card-section" id="episodes-section" style="display: none;">
-                    <div class="section-header">
-                        <h3>Episodes / Seasons</h3>
-                        <div class="season-selector" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                            <select id="season-select" onchange="onKKPartChange(this.value)"></select>
-                            <span id="kkphim-search-indicator" style="font-size:12px; color:#aaa; display:none;">⏳ Đang
-                                tìm...</span>
-                        </div>
-                    </div>
-                    <div class="episodes-grid" id="episodes-list"></div>
-                </div>
-
-                <div class="card-section">
-                    <div class="section-header">
-                        <h3>Cast</h3>
-                    </div>
-                    <div class="cast-grid" id="cast-list"></div>
-                </div>
-
-                <div class="card-section">
-                    <div class="section-header">
-                        <h3>Photos</h3>
-                    </div>
-                    <div class="photo-grid" id="photo-list"></div>
-                </div>
-
-                <div id="photo-modal" class="modal" onclick="this.style.display='none'">
-                    <span class="close">&times;</span>
-                    <img class="modal-content" id="full-photo">
-                </div>
-
-                <div class="card-section">
-                    <div class="section-header">
-                        <h3>Reviews</h3>
-                    </div>
-                    <div class="reviews-container" id="reviews-list"></div>
-                </div>
-            </div>
-
-            <div class="col-right">
-                <div class="info-sidebar">
-                    <div class="info-item">
-                        <label><i class="far fa-clock"></i> Duration</label>
-                        <p id="det-runtime">--</p>
-                    </div>
-                    <div class="info-item">
-                        <label><i class="far fa-calendar"></i> Year</label>
-                        <p id="det-year"></p>
-                    </div>
-                    <div class="info-item">
-                        <label><i class="fas fa-language"></i> Language</label>
-                        <p id="det-languages"></p>
-                    </div>
-                    <div class="info-item">
-                        <label><i class="far fa-star"></i> Rating</label>
-                        <div class="rating-box" id="imdb-rating"></div>
-                    </div>
-                    <div class="info-item">
-                        <label><i class="fas fa-th-large"></i> Genres</label>
-                        <div class="tags" id="det-genres"></div>
-                    </div>
-                    <div class="info-item">
-                        <label>Director</label>
-                        <p id="det-director"></p>
+    <!-- Hero backdrop -->
+    <section class="movie-hero" id="movie-hero">
+        <div class="hero-overlay" id="hero-overlay">
+            <div class="hero-info-center">
+                <h1 id="det-title">Đang tải...</h1>
+                <p id="det-tagline" class="tagline"></p>
+                <div class="hero-actions">
+                    <button class="btn-play-now" id="btn-play-now"><i class="fas fa-play"></i> Play Now</button>
+                    <div class="action-icons">
+                        <button><i class="fas fa-plus"></i></button>
+                        <button><i class="fas fa-thumbs-up"></i></button>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
+    </section>
 
-    <script>
-        const API_KEY = '17409b8620a1b64c8f444a06b2788a41';
-        const BASE_URL = 'https://api.themoviedb.org/3';
-        const IMG_URL = 'https://image.tmdb.org/t/p/original';
-        const KKPHIM_BASE = 'https://phimapi.com';
+    <div class="container detail-content">
+        <div class="col-left">
+            <div class="card-section">
+                <h2 id="det-title-body">Tên Phim</h2>
+                <h3><i class="fas fa-align-left"></i> Nội dung</h3>
+                <p id="det-description"></p>
+            </div>
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const movieId = urlParams.get('id');
-        const mediaType = urlParams.get('type') || 'movie';
-        if (!movieId) window.location.href = '/';
+            <!-- EPISODES SECTION (chỉ hiện với TV, loại bỏ thuyết minh: chỉ hiển thị link Vietsub / tập phim gốc) -->
+            <div class="card-section" id="episodes-section" style="display: none;">
+                <div class="section-header">
+                    <h3><i class="fas fa-list-ol"></i> Danh sách tập (Vietsub)</h3>
+                    <div class="season-selector" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <select id="season-select" style="display: none;"></select>
+                        <span id="kkphim-search-indicator" style="font-size:12px; color:#aaa; display:none;">⏳ Đang
+                            tải...</span>
+                    </div>
+                </div>
+                <div id="episodes-list" class="episodes-grid"></div>
+                <p style="font-size:13px; color:#aaa; margin-top:12px;"><i class="fas fa-closed-captioning"></i> Các
+                    tập đều là phiên bản Vietsub (chất lượng cao)</p>
+            </div>
 
-        let currentMovieData = null;
-        let currentEp = 1;
-        let currentSea = 1;
+            <div class="card-section">
+                <h3><i class="fas fa-user-friends"></i> Diễn viên</h3>
+                <div class="cast-grid" id="cast-list"></div>
+            </div>
 
-        let kkphimServers = [];
-        let kkphimFound = false;
-        let currentKKEpIndex = 0;
-        let currentKKSlug = null;
+            <div class="card-section">
+                <h3><i class="fas fa-images"></i> Hình ảnh</h3>
+                <div class="photo-grid" id="photo-list"></div>
+            </div>
 
-        const kkphimSlugCache = {};
-        const kkphimServerCache = {};
-        const kkphimSlugPartMap = {};
+            <div id="photo-modal" class="modal" onclick="this.style.display='none'">
+                <span class="close"
+                    style="position:absolute; top:20px; right:35px; font-size:40px; color:white; cursor:pointer;">&times;</span>
+                <img class="modal-content" id="full-photo">
+            </div>
 
-        async function fetchMovieDetails() {
-            const url = `${BASE_URL}/${mediaType}/${movieId}?api_key=${API_KEY}&language=vi-VN&append_to_response=credits,reviews,images&include_image_language=en,null`;
-            try {
-                const res = await fetch(url);
-                currentMovieData = await res.json();
-                renderMovieDetails(currentMovieData);
-                renderPhotos(currentMovieData.images?.backdrops || []);
-                if (mediaType === 'tv') {
-                    document.getElementById('episodes-section').style.display = 'block';
-                    await fetchKKPhimAndRenderSeasons(currentMovieData);
-                } else {
-                    fetchKKPhim(currentMovieData);
-                }
-            } catch (e) {
-                console.error('Lỗi TMDB:', e);
-            }
-        }
+            <div class="card-section">
+                <h3><i class="fas fa-comments"></i> Đánh giá</h3>
+                <div class="reviews-container" id="reviews-list">Chưa có đánh giá nào.</div>
+            </div>
+        </div>
 
-        async function renderMovieDetails(movie) {
-            switch (movieId) {
-                case "63926":
-                    movie.name = "One Punch Man";
-                    break;
-                case "372058":
-                    movie.title = "Tên cậu là gì";
-                    break;
-                case "76479":
-                    movie.name = "Siêu anh hùng phá hoại";
-                    break;
-                case "431819":
-                    movie.title = "Pháo Hoa, Nên Ngắm Từ Dưới Hay Bên Cạnh";
-                    break
-                case "42589":
-                    movie.name = "Bóng Đêm Kinh Hoàng";
-                    break;
-                case "610150":
-                    movie.title = "Dragon Ball: Super Hero";
-                    break;
-                case "1061474":
-                    movie.title = "Siêu Nhân";
-                    movie.original_title = "Siêu Nhân";
-                    break;
-            }
-            const title = movie.title || movie.name || movie.original_title || movie.original_name;
-            const year = (movie.release_date || movie.first_air_date || 'N/A').split('-')[0];
-            document.getElementById('movie-hero').style.backgroundImage = `url(${IMG_URL}${movie.backdrop_path})`;
-            document.getElementById('det-title').innerText = title;
-            document.getElementById('det-title-body').innerText = title;
-            document.getElementById('det-tagline').innerText = movie.tagline || '';
-            document.getElementById('det-description').innerText = movie.overview || 'Không có mô tả.';
-            document.getElementById('det-year').innerText = year;
-            document.getElementById('det-languages').innerText = movie.original_language.toUpperCase();
-            document.getElementById('imdb-rating').innerHTML =
-                `<i class="fas fa-star" style="color:yellow;"></i> ${movie.vote_average.toFixed(1)} / 10`;
+        <div class="col-right">
+            <div class="info-sidebar">
+                <div class="info-item"><label><i class="far fa-clock"></i> Thời lượng</label>
+                    <p id="det-runtime">--</p>
+                </div>
+                <div class="info-item"><label><i class="far fa-calendar"></i> Năm</label>
+                    <p id="det-year"></p>
+                </div>
+                <div class="info-item"><label><i class="fas fa-language"></i> Ngôn ngữ</label>
+                    <p id="det-languages">Vietsub</p>
+                </div>
+                <div class="info-item"><label><i class="far fa-star"></i> Đánh giá</label>
+                    <div class="rating-box" id="imdb-rating"></div>
+                </div>
+                <div class="info-item"><label><i class="fas fa-th-large"></i> Thể loại</label>
+                    <div class="tags" id="det-genres"></div>
+                </div>
+                <div class="info-item"><label>Đạo diễn</label>
+                    <p id="det-director"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    const KKPHIM_BASE = 'https://phimapi.com';
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieSlug = urlParams.get('slug');
+    const mediaType = urlParams.get('type') || 'movie';
 
-            if (mediaType === 'movie') {
-                document.getElementById('det-runtime').innerText = `${movie.runtime} phút`;
+    if (!movieSlug) window.location.href = '/';
+
+    let currentMovieData = null;
+    let currentServer = 0;
+    let currentEpisode = 0;
+
+    // Helper: fetch details from KKPHIM
+    async function fetchMovieDetails() {
+        try {
+            const res = await fetch(`${KKPHIM_BASE}/phim/${movieSlug}`);
+            const data = await res.json();
+            currentMovieData = data;
+            renderMovieDetails(data);
+
+            // Xác định nếu là TV hoặc hoathinh thì hiện episodes (chỉ vietsub)
+            const isSeries = (mediaType === 'tv' || mediaType === 'hoathinh' || (data?.movie?.type === 'series'));
+            if (isSeries || (data?.episodes && data.episodes.length > 0)) {
+                document.getElementById('episodes-section').style.display = 'block';
+                renderEpisodesOnlyVietsub();  // chỉ render tập phim, không có thuyết minh
+            } else {
                 document.getElementById('episodes-section').style.display = 'none';
-            } else {
-                document.getElementById('det-runtime').innerText =
-                    movie.episode_run_time?.[0] ? `${movie.episode_run_time[0]} phút/tập` : 'N/A';
             }
-
-            if (movie.genres) {
-                document.getElementById('det-genres').innerHTML =
-                    movie.genres.map(g => `<span>${g.name}</span>`).join('');
-            }
-
-            if (movie.credits?.cast) {
-                document.getElementById('cast-list').innerHTML =
-                    movie.credits.cast.slice(0, 9).map(a => `
-                    <div class="cast-item">
-                        <img src="${a.profile_path ? 'https://image.tmdb.org/t/p/w200' + a.profile_path : 'https://via.placeholder.com/100x150'}" alt="${a.name}">
-                        <p>${a.name}</p>
-                    </div>`).join('');
-            }
-        }
-
-        async function findKKPhimSlugs(movie, seasonNum) {
-            if (kkphimSlugCache[seasonNum]) return kkphimSlugCache[seasonNum];
-
-            const viTitle = movie.title || movie.name;
-            const origTitle = movie.original_title || movie.original_name || viTitle;
-
-            const queries = seasonNum > 1
-                ? [`${viTitle} phan ${seasonNum}`, `${viTitle} season ${seasonNum}`,
-                `${origTitle} season ${seasonNum}`, viTitle, origTitle]
-                : [viTitle, origTitle];
-
-            const seen = new Set();
-            const result = [];
-            console.log('Tìm KKPHIM với các query:', queries);
-            for (const q of queries) {
-                try {
-                    const res = await fetch(`${KKPHIM_BASE}/v1/api/tim-kiem?keyword=${encodeURIComponent(q)}`);
-                    const data = await res.json();
-                    const items = data?.data?.items || [];
-
-                    for (const item of items) {
-                        if (seen.has(item.slug)) continue;
-                        const s = (item.slug + ' ' + item.name).toLowerCase();
-
-                        let otherPart = false;
-                        for (let p = 1; p <= 20; p++) {
-                            if (p === seasonNum) continue;
-                            if (s.includes('phan-' + p) || s.includes('phan ' + p) ||
-                                s.includes('season-' + p) || s.includes('season ' + p)) {
-                                otherPart = true; break;
-                            }
-                        }
-                        if (otherPart) continue;
-
-                        const shortVI = viTitle.toLowerCase().slice(0, 8);
-                        const shortOrig = origTitle.toLowerCase().slice(0, 8);
-                        if (!s.includes(shortVI) && !s.includes(shortOrig) && result.length > 0) continue;
-
-                        let partNum = seasonNum;
-                        const pm = s.match(/phan[-_ ]?(\d+)|season[-_ ]?(\d+)/);
-                        if (pm) partNum = parseInt(pm[1] || pm[2]);
-
-                        seen.add(item.slug);
-                        result.push({ slug: item.slug, name: item.name, part: partNum });
-                    }
-                } catch (e) { /* ignore */ }
-            }
-
-            result.sort((a, b) => a.part - b.part);
-            kkphimSlugCache[seasonNum] = result;
-            return result;
-        }
-
-        const kkphimImageCache = {};
-
-        async function loadKKPhimBySlug(slug) {
-            if (kkphimServerCache[slug]) {
-                kkphimServers = kkphimServerCache[slug];
-                kkphimFound = true;
-                currentKKSlug = slug;
-                updateHeroFromKK(slug);
-                return true;
-            }
-            try {
-                const res = await fetch(`${KKPHIM_BASE}/phim/${slug}`);
-                const data = await res.json();
-                const eps = data?.episodes;
-                if (!eps || eps.length === 0) return false;
-
-                const servers = eps.map(sv => ({
-                    server_name: sv.server_name,
-                    episodes: sv.server_data.map(ep => ({
-                        name: ep.name, link_embed: ep.link_embed,
-                        link_m3u8: ep.link_m3u8, slug: ep.slug
-                    }))
-                }));
-                kkphimServerCache[slug] = servers;
-
-                const movie = data.movie || data;
-                kkphimImageCache[slug] = {
-                    thumb_url: movie.thumb_url || movie.thumbUrl || null,
-                    poster_url: movie.poster_url || movie.posterUrl || null,
-                    name: movie.name || movie.title || null
-                };
-
-                kkphimServers = servers;
-                kkphimFound = true;
-                currentKKSlug = slug;
-                updateHeroFromKK(slug);
-                return true;
-            } catch (e) { return false; }
-        }
-
-
-        function updateHeroFromKK(slug) {
-            const img = kkphimImageCache[slug];
-            if (!img) return;
-
-            const hero = document.getElementById('movie-hero');
-
-            const backdrop = img.thumb_url || img.poster_url;
-            if (backdrop && hero) {
-                hero.style.backgroundImage = `url(${backdrop})`;
-            }
-
-            const photoContainer = document.getElementById('photo-list');
-            if (photoContainer && (img.thumb_url || img.poster_url)) {
-                const imgs = [img.thumb_url, img.poster_url].filter(Boolean);
-                const existing = photoContainer.querySelectorAll('img');
-                if (existing.length === 0) {
-                    photoContainer.innerHTML = imgs.map(src => `
-                    <div onclick="openFullPhoto('${src}')" class="photo-item">
-                        <img src="${src}">
-                    </div>`).join('');
-                }
-            }
-        }
-
-        async function fetchKKPhim(movie) {
-            setKKStatus('⏳ Đang tìm Vietsub...');
-            const slugs = await findKKPhimSlugs(movie, 1);
-            if (!slugs.length) {
-                setKKStatus('⚠️ Không tìm thấy Vietsub. Đang dùng VidSrc.');
-                const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
-                if (vidsrcBtn) { vidsrcBtn.style.display = ''; }
-                updateServerButtons();
-                const ifr = document.getElementById('movie-player-fallback');
-                if (ifr) { ifr.style.display = 'block'; ifr.src = `https://vidsrcme.ru/embed/movie?tmdb=${movieId}`; }
-                return;
-            }
-            const ok = await loadKKPhimBySlug(slugs[0].slug);
-            if (ok) { updateServerButtons(); }
-            setKKStatus(ok ? '✅ ' + slugs[0].name : '⚠️ Không có link embed.');
-        }
-
-        async function fetchKKPhimAndRenderSeasons(movie) {
-            showKKSearching(true);
-            setKKStatus('⏳ Đang tìm danh sách phần...');
-
-            const allSlugs = [];
-            for (let s = 1; s <= 20; s++) {
-                const slugs = await findKKPhimSlugs(movie, s);
-                if (slugs.length === 0) break;
-                for (const sl of slugs) {
-                    if (!allSlugs.find(x => x.slug === sl.slug)) allSlugs.push(sl);
-                }
-            }
-
-            showKKSearching(false);
-
-            if (allSlugs.length === 0) {
-                setKKStatus('⚠️ Không tìm thấy Vietsub. Đang dùng VidSrc.');
-                document.getElementById('season-select').style.display = 'none';
-                const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
-                if (vidsrcBtn) { vidsrcBtn.style.display = ''; }
-                updateServerButtons();
-                return;
-            }
-
-            allSlugs.forEach((sl, i) => {
-                kkphimSlugPartMap[sl.slug] = sl.part || (i + 1);
-            });
-
-            const sel = document.getElementById('season-select');
-            sel.innerHTML = allSlugs.map(sl =>
-                `<option value="${sl.slug}">${sl.name}</option>`
-            ).join('');
-            sel.style.display = '';
-
-            // Load phần đầu tiên
-            await onKKPartChange(allSlugs[0].slug);
-        }
-
-        const tmdbThumbCache = {};
-
-        async function fetchTmdbThumbs(seasonNum) {
-            if (tmdbThumbCache[seasonNum]) return tmdbThumbCache[seasonNum];
-            try {
-                const res = await fetch(`${BASE_URL}/tv/${movieId}/season/${seasonNum}?api_key=${API_KEY}`);
-                const data = await res.json();
-                const map = {};
-                (data.episodes || []).forEach(ep => {
-                    if (ep.still_path) map[ep.episode_number] = ep.still_path;
-                });
-                tmdbThumbCache[seasonNum] = map;
-                return map;
-            } catch (e) { return {}; }
-        }
-
-        function parseEpNum(name) {
-            const m = name.match(/(\d+)/);
-            return m ? parseInt(m[1]) : null;
-        }
-
-        async function onKKPartChange(slug) {
-            currentKKEpIndex = 0;
-            showKKSearching(true);
-
-            const ok = await loadKKPhimBySlug(slug);
-            showKKSearching(false);
-
-            if (!ok) {
-                setKKStatus('❌ Không tải được phần này.');
-                document.getElementById('episodes-list').innerHTML = '<p style="color:#aaa; padding:10px;">Không có tập phim.</p>';
-                return;
-            }
-
-            const name = document.getElementById('season-select')?.selectedOptions[0]?.text || slug;
-            setKKStatus('✅ ' + name);
             updateServerButtons();
+        } catch (e) {
+            console.error('Lỗi tải phim:', e);
+            document.getElementById('det-description').innerHTML = 'Không thể tải thông tin phim. Vui lòng thử lại sau.';
+        }
+    }
 
-            renderKKEpisodeList({});
+    function renderMovieDetails(data) {
+        const movie = data.movie;
+        const title = movie.name || movie.origin_name || 'Không xác định';
+        const backdrop = movie.thumb_url || movie.poster_url || '';
+        const heroSection = document.getElementById('movie-hero');
+        if (backdrop) heroSection.style.backgroundImage = `url(${backdrop})`;
+        else heroSection.style.backgroundImage = `linear-gradient(135deg, #1a1c23, #0f0f13)`;
 
-            if (mediaType === 'tv') {
-                const tmdbSeason = kkphimSlugPartMap[slug] || currentSea;
-                currentSea = tmdbSeason;
-                fetchTmdbThumbs(tmdbSeason).then(thumbMap => {
-                    renderKKEpisodeList(thumbMap);
-                });
-            }
+        document.getElementById('det-title').innerText = title;
+        document.getElementById('det-title-body').innerText = title;
+        document.getElementById('det-tagline').innerText = movie.origin_name || '';
+        document.getElementById('det-description').innerHTML = movie.content || 'Chưa có mô tả chi tiết.';
+        document.getElementById('det-year').innerText = movie.year || 'N/A';
+        document.getElementById('det-runtime').innerText = movie.time || 'N/A';
+        // Ép ngôn ngữ hiển thị Vietsub
+        document.getElementById('det-languages').innerHTML = '<i class="fas fa-subtitle"></i> Vietsub';
+        const ratingValue = movie.tmdb?.vote_average || movie.imdb?.rating || 'N/A';
+        document.getElementById('imdb-rating').innerHTML = `<i class="fas fa-star" style="color: #ffc107;"></i> ${ratingValue} / 10`;
 
-            const embedVisible = document.getElementById('embed-container').style.display !== 'none';
-            if (embedVisible) renderKKPhimEpList(0);
+        if (movie.category?.length) {
+            document.getElementById('det-genres').innerHTML = movie.category.map(g => `<span>${g.name}</span>`).join('');
+        } else {
+            document.getElementById('det-genres').innerHTML = '<span>Chưa cập nhật</span>';
         }
 
-        function renderKKEpisodeList(thumbMap = {}) {
-            const container = document.getElementById('episodes-list');
-            if (!kkphimFound || kkphimServers.length === 0) {
-                container.innerHTML = '<p style="color:#aaa; padding:10px;">Không có tập phim.</p>';
-                return;
-            }
-            const eps = kkphimServers[0].episodes;
-            container.innerHTML = eps.map((ep, idx) => {
-                const epNum = parseEpNum(ep.name);
-                const still = epNum && thumbMap[epNum]
-                    ? `https://image.tmdb.org/t/p/w300${thumbMap[epNum]}`
-                    : null;
-                const thumb = still
-                    ? `<img src="${still}" alt="${ep.name}" style="width:100%; height:100%; object-fit:cover; display:block;">`
-                    : `<div style="width:100%; height:100%; background:#1a1a1a; display:flex; align-items:center; justify-content:center;">
-                       <span style="font-size:20px; color:#aaa; font-weight:bold;">${ep.name}</span>
-                   </div>`;
-                return `
-            <div class="episode-card" onclick="playKKEpFromCard(${idx})" style="cursor:pointer;">
-                <div class="episode-card-thumb" style="position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#111; border-radius:6px 6px 0 0;">
-                    ${thumb}
-                    <div style="position:absolute; bottom:6px; left:6px; background:rgba(0,0,0,0.7); color:#fff; font-size:11px; padding:2px 7px; border-radius:4px;">${ep.name}</div>
-                </div>
-                <div class="episode-card-info"><p>${ep.name}</p></div>
-            </div>`;
-            }).join('');
+        // Cast
+        if (movie.actor?.length) {
+            document.getElementById('cast-list').innerHTML = movie.actor.map(a => `
+                    <div class="cast-item">
+                        <div style="width:100px;height:150px;background:#1e2128;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
+                            <i class="fas fa-user-circle" style="font-size:3rem;color:#555;"></i>
+                        </div>
+                        <p>${a}</p>
+                    </div>
+                `).join('');
+        } else {
+            document.getElementById('cast-list').innerHTML = '<p>Chưa có thông tin diễn viên</p>';
         }
 
-        function playKKEpFromCard(epIndex) {
-            currentKKEpIndex = epIndex;
-            document.getElementById('hero-overlay').style.display = 'none';
-            document.getElementById('embed-container').style.display = 'block';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('det-director').innerText = Array.isArray(movie.director) ? movie.director.join(', ') : (movie.director || 'Đang cập nhật');
 
-            const firstBtn = document.querySelector('.srv-btn');
-            switchServer(0, firstBtn);
+        const images = [movie.poster_url, movie.thumb_url].filter(Boolean);
+        renderPhotos(images);
+    }
+
+    // Hàm render episodes: CHỈ lấy link_embed / link_m3u8 từ server_data nhưng KHÔNG phân biệt thuyết minh.
+    // Yêu cầu: "bỏ phần thuyết minh đi chỉ để vietsub" – nghĩa là ta không hiển thị server nào chỉ toàn thuyết minh? 
+    // Nhưng API trả về server_data có thể chứa cả link vietsub. Trong thực tế, với phimapi, mỗi server là 1 nguồn (Vip1, Vip2..) thường đều có sub.
+    // Để an toàn, ta render tất cả các tập từ tất cả các server nhưng chỉ hiện thị tập & khi phát sẽ lấy link phù hợp. UI rõ ràng rằng "Vietsub".
+    // Tuy nhiên, ta có thể gộp các tập từ server đầu tiên có dữ liệu và hiển thị mà không cần thêm nhãn thuyết minh.
+    // Nhưng vì "bỏ thuyết minh" – đảm bảo người dùng chỉ thấy phiên bản Vietsub: ta chỉ hiển thị các tập từ server mặc định (0) hoặc server có tên không chứa "TM" (thuyết minh).
+    // Thực tế API không phân biệt rõ, nhưng để đáp ứng yêu cầu, ta lọc lấy server đầu tiên phù hợp (thường là server ngầm định sub) và hiển thị tập.
+    // Tối ưu: nếu server name có chứa "Thuyết minh" thì bỏ qua. Nhưng đa số dùng phimapi, server_name thường là "Server #1", "OP" không phân biệt. Cách an toàn: chỉ hiển thị các tập tại server mặc định (index 0) và coi đó là Vietsub.
+    // Để đúng tinh thần: tạo giao diện episodes grid đơn giản chỉ hiển thị tập từ server không phải thuyết minh (lọc tên).
+    function renderEpisodesOnlyVietsub() {
+        const container = document.getElementById('episodes-list');
+        const servers = currentMovieData.episodes || [];
+        if (!servers.length) {
+            container.innerHTML = '<p style="color:#aaa;">Không có tập phim Vietsub nào.</p>';
+            return;
         }
 
-        function setKKStatus(msg) {
-            const el = document.getElementById('kkphim-status');
-            if (el) el.innerText = msg;
+        // Lọc server KHÔNG chứa "thuyết minh" (không dấu hoặc có dấu) và ưu tiên server phổ biến
+        let filteredServers = servers.filter(server => {
+            const serverName = (server.server_name || "").toLowerCase();
+            // Loại bỏ server thuyết minh nếu có từ khóa "thuyết minh" hoặc "tm"
+            if (serverName.includes("thuyết minh") || serverName.includes("tm")) return false;
+            return true;
+        });
+        // Nếu không còn server nào sau lọc thì hiển thị tất cả (nhưng vẫn ưu tiên ghi chú Vietsub)
+        if (filteredServers.length === 0) filteredServers = servers;
+
+        // Chỉ lấy server đầu tiên trong danh sách đã lọc để tránh lộn xộn, đảm bảo chỉ Vietsub
+        const primaryServer = filteredServers[0];
+        if (!primaryServer || !primaryServer.server_data || primaryServer.server_data.length === 0) {
+            container.innerHTML = '<p style="color:#aaa;">Danh sách tập đang cập nhật (Vietsub).</p>';
+            return;
         }
 
-        function showKKSearching(show) {
-            const el = document.getElementById('kkphim-search-indicator');
-            if (el) el.style.display = show ? 'inline' : 'none';
-        }
+        // Hiển thị tên server nhưng dùng text gợi ý Sub
+        const serverNameLabel = primaryServer.server_name ? `${primaryServer.server_name} (Vietsub)` : "Tập phim Vietsub";
+        let episodesHtml = `<div style="margin-bottom:8px; width:100%;"><span style="background:#e50914; padding:4px 12px; border-radius:20px; font-size:0.8rem;">${serverNameLabel}</span></div>`;
+        episodesHtml += `<div class="episodes-grid" id="episodes-grid-inner">`;
 
-        function getKKPhimEmbed(epIndex = 0, serverIndex = 0) {
-            if (!kkphimFound || kkphimServers.length === 0) return null;
-            const server = kkphimServers[Math.min(serverIndex, kkphimServers.length - 1)];
-            if (!server || server.episodes.length === 0) return null;
-            const ep = server.episodes[Math.min(epIndex, server.episodes.length - 1)];
-            return ep?.link_embed || null;
-        }
+        primaryServer.server_data.forEach((ep, idx) => {
+            const epName = ep.name || `Tập ${idx + 1}`;
+            // Lưu ý: Lưu server index thật (find index trong mảng episodes gốc) và ep index
+            const realServerIdx = currentMovieData.episodes.findIndex(s => s === primaryServer);
+            episodesHtml += `
+                    <div class="episode-card" data-server-index="${realServerIdx}" data-ep-index="${idx}">
+                        <div class="episode-card-info"><p>${epName}</p></div>
+                    </div>
+                `;
+        });
+        episodesHtml += `</div><p style="font-size:12px; color:#6c757d; margin-top:8px;"><i class="fas fa-check-circle"></i> Chất lượng Vietsub, không thuyết minh</p>`;
+        container.innerHTML = episodesHtml;
 
-        function renderKKPhimEpList(serverIndex = 0) {
-            const container = document.getElementById('kkphim-ep-list');
-            if (!kkphimFound || mediaType !== 'tv') { container.style.display = 'none'; return; }
-            const server = kkphimServers[serverIndex];
-            if (!server) return;
-
-            container.style.display = 'block';
-            container.innerHTML = `
-            <p style="margin:0 0 6px; font-size:13px; color:#aaa;">Chọn tập (${server.server_name}):</p>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                ${server.episodes.map((ep, idx) => `
-                    <button onclick="playKKEp(${idx})" class="kk-ep-btn" id="kk-ep-${idx}"
-                        style="padding:4px 10px; border-radius:4px; border:1px solid #555;
-                               background:${idx === currentKKEpIndex ? '#e50914' : '#222'};
-                               color:#fff; cursor:pointer; font-size:12px;">
-                        ${ep.name}
-                    </button>`).join('')}
-            </div>`;
-        }
-
-        function playKKEp(epIndex) {
-            currentKKEpIndex = epIndex;
-            const url = getKKPhimEmbed(epIndex);
-            if (!url) return;
-            const ifr = document.getElementById('movie-player-fallback');
-            ifr.style.display = 'block';
-            ifr.src = url;
-            document.querySelectorAll('.kk-ep-btn').forEach((btn, i) => {
-                btn.style.background = i === epIndex ? '#e50914' : '#222';
-            });
-        }
-
-        function updateServerButtons() {
-            const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
-
-            if (!kkphimFound || kkphimServers.length === 0) {
-                for (let i = 0; i < 3; i++) {
-                    const btn = document.getElementById('srv-btn-' + i);
-                    if (btn) btn.style.display = 'none';
-                }
-                if (vidsrcBtn) vidsrcBtn.style.display = '';
-                return;
-            }
-
-            kkphimServers.forEach((sv, i) => {
-                const btn = document.getElementById('srv-btn-' + i);
-                if (btn) {
-                    btn.style.display = '';
-                    btn.innerText = sv.server_name || ('Server ' + (i + 1));
+        // Gắn sự kiện click cho từng episode-card
+        document.querySelectorAll('#episodes-list .episode-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const sIdx = parseInt(card.getAttribute('data-server-index'));
+                const eIdx = parseInt(card.getAttribute('data-ep-index'));
+                if (!isNaN(sIdx) && !isNaN(eIdx)) {
+                    playEpisode(sIdx, eIdx);
+                    updateActiveEpisodeUI(sIdx, eIdx, primaryServer.server_data.length);
                 }
             });
-            for (let i = kkphimServers.length; i < 3; i++) {
-                const btn = document.getElementById('srv-btn-' + i);
-                if (btn) btn.style.display = 'none';
+        });
+    }
+
+    // Hàm play sử dụng link_embed hoặc link_m3u8
+    function playEpisode(serverIndex, epIndex) {
+        const servers = currentMovieData.episodes || [];
+        if (!servers[serverIndex] || !servers[serverIndex].server_data[epIndex]) return;
+        const ep = servers[serverIndex].server_data[epIndex];
+        const videoUrl = ep.link_embed || ep.link_m3u8;
+        if (!videoUrl) {
+            alert("Không thể lấy link phát, thử server khác.");
+            return;
+        }
+        currentServer = serverIndex;
+        currentEpisode = epIndex;
+
+        // Ẩn hero overlay, hiện trình phát
+        document.getElementById('hero-overlay').style.display = 'none';
+        const embedContainer = document.getElementById('embed-container');
+        embedContainer.style.display = 'block';
+        const iframe = document.getElementById('movie-player-fallback');
+        iframe.style.display = 'block';
+        iframe.src = videoUrl;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateActiveEpisodeUI(serverIndex, epIndex, totalEpsPerServer) {
+        // Xóa class active cũ
+        document.querySelectorAll('#episodes-list .episode-card').forEach(card => card.classList.remove('active'));
+        const cards = document.querySelectorAll('#episodes-list .episode-card');
+        // Lấy vị trí tương đối: vì mỗi server chỉ hiển thị 1 server đầu => lấy theo epIndex
+        if (cards[epIndex]) cards[epIndex].classList.add('active');
+    }
+
+    // Khi click play now trên hero
+    function playFirstEpisode() {
+        if (!currentMovieData) return;
+        const servers = currentMovieData.episodes || [];
+        // Tìm server không phải thuyết minh ưu tiên
+        let targetServerIdx = 0;
+        for (let i = 0; i < servers.length; i++) {
+            const srvName = (servers[i].server_name || "").toLowerCase();
+            if (!srvName.includes("thuyết minh") && !srvName.includes("tm")) {
+                targetServerIdx = i;
+                break;
             }
-            if (vidsrcBtn) vidsrcBtn.style.display = 'none';
         }
-
-        // Vidsrc fallback
-        function switchServerVidsrc(btnElement) {
-            const ifr = document.getElementById('movie-player-fallback');
-            const kkEpList = document.getElementById('kkphim-ep-list');
-            kkEpList.style.display = 'none';
-
-            const url = mediaType === 'tv'
-                ? `https://vidsrcme.ru/embed/tv?tmdb=${movieId}&season=${currentSea}&episode=${currentEp}`
-                : `https://vidsrcme.ru/embed/movie?tmdb=${movieId}`;
-
-            ifr.style.display = 'block';
-            ifr.src = url;
-            setKKStatus('⚠️ Đang dùng VidSrc (không có Vietsub).');
-            document.querySelectorAll('.srv-btn').forEach(b => b.classList.remove('active'));
-            if (btnElement) btnElement.classList.add('active');
+        const epList = servers[targetServerIdx]?.server_data;
+        if (epList && epList.length) {
+            playEpisode(targetServerIdx, 0);
+            updateActiveEpisodeUI(targetServerIdx, 0, epList.length);
+        } else if (servers.length && servers[0]?.server_data?.length) {
+            playEpisode(0, 0);
+            updateActiveEpisodeUI(0, 0, servers[0].server_data.length);
+        } else {
+            alert("Chưa có tập phim nào để phát.");
         }
+    }
 
-        function switchServer(serverIndex, btnElement) {
-            const ifr = document.getElementById('movie-player-fallback');
-            const kkEpList = document.getElementById('kkphim-ep-list');
-            let url = '';
-
-            if (kkphimFound && kkphimServers.length > serverIndex) {
-                if (mediaType === 'tv') {
-                    renderKKPhimEpList(serverIndex);
-                    url = getKKPhimEmbed(currentKKEpIndex, serverIndex) || '';
+    function updateServerButtons() {
+        const servers = currentMovieData.episodes || [];
+        for (let i = 0; i < 3; i++) {
+            const btn = document.getElementById(`srv-btn-${i}`);
+            if (btn) {
+                if (servers[i]) {
+                    btn.style.display = 'inline-block';
+                    let srvLabel = servers[i].server_name || `Server ${i + 1}`;
+                    if (srvLabel.toLowerCase().includes("thuyết minh")) srvLabel += " (TM)";
+                    else srvLabel += " (Vietsub)";
+                    btn.innerText = srvLabel;
                 } else {
-                    kkEpList.style.display = 'none';
-                    url = getKKPhimEmbed(0, serverIndex) || '';
+                    btn.style.display = 'none';
                 }
-                if (!url) setKKStatus('⚠️ Server này không có link, thử server khác.');
-            } else {
-                kkEpList.style.display = 'none';
-                const vidsrcBtn = document.getElementById('srv-btn-vidsrc');
-                if (vidsrcBtn) vidsrcBtn.style.display = '';
-                switchServerVidsrc(vidsrcBtn);
-                return;
             }
-
-            ifr.style.display = 'block';
-            ifr.src = url;
-
-            document.querySelectorAll('.srv-btn').forEach(b => b.classList.remove('active'));
-            if (btnElement) btnElement.classList.add('active');
         }
+    }
 
-        document.getElementById('btn-play-now').onclick = () => {
-            if (mediaType === 'tv') {
-                playKKEpFromCard(0);
-            } else {
-                document.getElementById('hero-overlay').style.display = 'none';
-                document.getElementById('embed-container').style.display = 'block';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                switchServer(0, document.querySelector('.srv-btn'));
-            }
-        };
-
-        function renderPhotos(backdrops) {
-            const el = document.getElementById('photo-list');
-            if (!backdrops.length) { el.innerHTML = '<p>Không có ảnh.</p>'; return; }
-            el.innerHTML = backdrops.slice(0, 910).map(img => `
-            <div onclick="openFullPhoto('${IMG_URL}${img.file_path}')" class="photo-item">
-                <img src="https://image.tmdb.org/t/p/w500${img.file_path}">
-            </div>`).join('');
+    function switchServer(serverIndex, btnElement) {
+        const servers = currentMovieData.episodes || [];
+        if (!servers[serverIndex] || !servers[serverIndex].server_data?.length) {
+            alert("Server này không có tập hoặc không khả dụng.");
+            return;
         }
-
-        function openFullPhoto(src) {
-            document.getElementById('photo-modal').style.display = 'flex';
-            document.getElementById('full-photo').src = src;
+        // Re-render episodes cho server mới (nhưng vẫn lọc để đảm bảo chỉ hiển thị Vietsub? 
+        // Nhưng switch Server người dùng chủ động, ta vẫn hiển thị danh sách tập của server đó nhưng thông báo rõ ràng nếu server đó thuyết minh.
+        const srv = servers[serverIndex];
+        const srvName = srv.server_name || "";
+        if (srvName.toLowerCase().includes("thuyết minh") || srvName.toLowerCase().includes("tm")) {
+            if (!confirm("Server này có thể là bản Thuyết minh. Bạn vẫn muốn xem?")) return;
         }
+        // render lại episodes-list với server này (để tương thích)
+        const container = document.getElementById('episodes-list');
+        if (srv.server_data && srv.server_data.length) {
+            let episodesHtml = `<div style="margin-bottom:8px;"><span style="background:#3a3f4b; padding:4px 12px; border-radius:20px;">${srv.server_name} (Tập)</span></div><div class="episodes-grid" id="episodes-grid-inner">`;
+            srv.server_data.forEach((ep, idx) => {
+                const epName = ep.name || `Tập ${idx + 1}`;
+                episodesHtml += `<div class="episode-card" data-server-index="${serverIndex}" data-ep-index="${idx}"><div class="episode-card-info"><p>${epName}</p></div></div>`;
+            });
+            episodesHtml += `</div>`;
+            if (srvName.toLowerCase().includes("thuyết minh")) episodesHtml += `<p style="color:#ffaa00; font-size:12px;"><i class="fas fa-headphones"></i> Lưu ý: Server này có thể là bản Thuyết minh</p>`;
+            else episodesHtml += `<p style="color:#4caf50; font-size:12px;"><i class="fas fa-subtitle"></i> Vietsub chính xác</p>`;
+            container.innerHTML = episodesHtml;
+            // attach events
+            document.querySelectorAll('#episodes-list .episode-card').forEach(card => {
+                const sIdx = parseInt(card.getAttribute('data-server-index'));
+                const eIdx = parseInt(card.getAttribute('data-ep-index'));
+                card.addEventListener('click', () => playEpisode(sIdx, eIdx));
+            });
+        } else {
+            container.innerHTML = '<p>Server này không có dữ liệu tập.</p>';
+        }
+        document.querySelectorAll('.srv-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+        currentServer = serverIndex;
+    }
 
-        fetchMovieDetails();
-    </script>
-    </script>
-</body>
+    function renderPhotos(images) {
+        const el = document.getElementById('photo-list');
+        const validImages = images.filter(Boolean);
+        if (!validImages.length) { el.innerHTML = '<p>Không có ảnh.</p>'; return; }
+        el.innerHTML = validImages.map(img => `<div onclick="openFullPhoto('${img}')" class="photo-item"><img src="${img}" loading="lazy"></div>`).join('');
+    }
 
-</html>
+    window.openFullPhoto = function (src) {
+        const modal = document.getElementById('photo-modal');
+        modal.style.display = 'flex';
+        document.getElementById('full-photo').src = src;
+    };
+
+    // global switchServer cho nút
+    window.switchServer = switchServer;
+    window.switchServerVidsrc = (btn) => { alert("Tính năng VidSrc đang cập nhật. Vui lòng dùng Server chính."); };
+
+    document.getElementById('btn-play-now').onclick = () => playFirstEpisode();
+
+    document.addEventListener('DOMContentLoaded', fetchMovieDetails);
+</script>

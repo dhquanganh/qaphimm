@@ -17,44 +17,64 @@
 </section>
 
 <script>
-    const API_KEY = '17409b8620a1b64c8f444a06b2788a41';
-    const BASE_URL = 'https://api.themoviedb.org/3';
+    const KKPHIM_BASE = 'https://phimapi.com';
     const IMG_URL = 'https://image.tmdb.org/t/p/w500';
 
     let currentPage = 1;
-    let currentCategory = 'popular';
+    let currentCategory = 'tv';
 
     const movieGrid = document.getElementById('movie-list-grid');
     const loadMoreBtn = document.getElementById('btn-load-more');
 
-    // 1. Hàm lấy dữ liệu
     async function fetchMovies(category, page = 1) {
-        const url = `${BASE_URL}/tv/${category}?api_key=${API_KEY}&language=vi-VN&page=${page}`;
+        let url = '';
+
+        if (category === 'now_playing' || category === 'tv') {
+            // Phim bộ mới nhất cập nhật
+            url = `${KKPHIM_BASE}/v1/api/danh-sach/phim-bo?page=${page}`;
+        } else if (category === 'top_rated') {
+            // Phim bộ đánh giá cao
+            url = `${KKPHIM_BASE}/v1/api/danh-sach/phim-bo-hot?page=${page}`;
+        } else if (category === 'upcoming') {
+            // Phim bộ đang phát sóng
+            url = `${KKPHIM_BASE}/v1/api/danh-sach/phim-dang-phat-song?page=${page}`;
+        } else {
+            url = `${KKPHIM_BASE}/v1/api/danh-sach/phim-bo?page=${page}`;
+        }
+
         try {
             const res = await fetch(url);
             const data = await res.json();
-            displayMovies(data.results, page === 1);
+            let movies = data.data?.items || data.items || [];
+            // Filter chỉ lấy phim bộ/series
+            movies = movies.filter(m => m.tmdb?.type === 'tv' || m.type === 'tv');
+            console.log(movies.map(m => m.poster_url));
+            displayMovies(movies, page === 1);
         } catch (error) {
             console.error("Lỗi:", error);
         }
     }
 
-    // 2. Hàm hiển thị phim
     function displayMovies(movies, isNewCategory) {
-        if (isNewCategory) movieGrid.innerHTML = ''; // Xóa hết nếu đổi tab
+        if (isNewCategory) movieGrid.innerHTML = '';
 
         movies.forEach(movie => {
             const card = document.createElement('div');
             card.className = 'movie-card';
-            card.onclick = () => window.open(`/movie/?id=${movie.id}&type=tv`, '_blank');
+            const slug = movie.slug || movie.id;
+            card.onclick = () => window.open(`/movie?slug=${slug}&type=tv`, '_blank');
+
+            const posterUrl = movie.poster_url || movie.posterUrl || '';
+            const title = movie.name || movie.title || '';
+            const year = movie.year || new Date().getFullYear();
 
             card.innerHTML = `
-            <div class="rating-badge"><i class="fas fa-star"></i> ${movie.vote_average.toFixed(1)}</div>
-            <img src="${movie.poster_path ? IMG_URL + movie.poster_path : 'placeholder.jpg'}" alt="${movie.name}">
+            <div class="rating-badge"><i class="fas fa-star"></i> ${(movie.rating || 0).toFixed(1)}</div>
+            <img src="${"https://phimimg.com/" + posterUrl || 'placeholder.jpg'}" alt="${title}">
             <div class="movie-card-info">
-                <h4>${movie.name}</h4>
+                <h4>${title}</h4>
                 <div class="meta">
-                    <span>${movie.first_air_date ? movie.first_air_date.split('-')[0] : 'N/A'}</span>
+                    <span>${year}</span>
                     <span>Phim bộ</span>
                 </div>
             </div>
@@ -63,24 +83,20 @@
         });
     }
 
-    // 3. Hàm đổi danh mục
     function changeCategory(category, element) {
         currentCategory = category;
         currentPage = 1;
 
-        // Đổi màu nút active
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         element.classList.add('active');
 
         fetchMovies(currentCategory, currentPage);
     }
 
-    // 4. Sự kiện Load More
     loadMoreBtn.addEventListener('click', () => {
         currentPage++;
         fetchMovies(currentCategory, currentPage);
     });
 
-    // Khởi tạo lần đầu
-    fetchMovies('popular');
+    fetchMovies('series');
 </script>

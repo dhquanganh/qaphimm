@@ -8,8 +8,7 @@
 </div>
 
 <script>
-    const API_KEY = '17409b8620a1b64c8f444a06b2788a41'; // Thay bằng API Key của bạn
-    const BASE_URL = 'https://api.themoviedb.org/3';
+    const KKPHIM_BASE = 'https://phimapi.com';
     const IMG_URL = 'https://image.tmdb.org/t/p/w500';
 
     const searchBtn = document.getElementById('search-btn');
@@ -18,22 +17,19 @@
     const dropdown = document.getElementById('search-dropdown');
     let debounceTimer;
 
-    // --- SỰ KIỆN: CLICK NÚT ---
     searchBtn.addEventListener('click', performSearch);
 
-    // --- SỰ KIỆN: BẤM ENTER ---
     searchInput.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             performSearch();
         }
     });
 
-    // --- SỰ KIỆN: GÕ PHÍM (DROPDOWN) ---
     searchInput.addEventListener('input', function () {
         clearTimeout(debounceTimer);
         const query = this.value;
 
-        if (query.length < 2) { 
+        if (query.length < 2) {
             dropdown.style.display = 'none';
             return;
         }
@@ -43,44 +39,35 @@
         }, 500);
     });
 
-    // Ẩn dropdown khi click ra ngoài
     document.addEventListener('click', function (e) {
         if (!e.target.closest('.search-box')) {
             dropdown.style.display = 'none';
         }
     });
 
-    // --- HÀM TÌM KIẾM CHÍNH (GRID) ---
     async function performSearch() {
         const query = searchInput.value;
         if (!query) return;
 
-        // Ẩn dropdown khi thực hiện tìm kiếm chính
         dropdown.style.display = 'none';
 
-        // Sử dụng multi-search để tìm cả phim lẻ và TV show
-        const searchUrl = `${BASE_URL}/search/multi?api_key=${API_KEY}&language=vi-VN&query=${encodeURIComponent(query)}`;
+        const searchUrl = `${KKPHIM_BASE}/v1/api/tim-kiem?keyword=${encodeURIComponent(query)}`;
 
         try {
             const response = await fetch(searchUrl);
             const data = await response.json();
 
-            // Lọc bỏ kết quả là 'person' nếu không muốn hiển thị diễn viên
-            const filteredResults = data.results.filter(item => item.media_type !== 'person');
-            
-            // Sắp xếp theo độ phổ biến
-            filteredResults.sort((a, b) => b.popularity - a.popularity);
+            const results = data.data?.items || [];
 
-            renderResults(filteredResults);
+            renderResults(results);
         } catch (error) {
             console.error('Lỗi tìm kiếm:', error);
             resultsGrid.innerHTML = '<p>Đã xảy ra lỗi khi tìm kiếm.</p>';
         }
     }
 
-    // --- HÀM RENDER KẾT QUẢ (GRID) ---
     function renderResults(results) {
-        resultsGrid.innerHTML = ''; 
+        resultsGrid.innerHTML = '';
 
         if (results.length === 0) {
             resultsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Không tìm thấy kết quả nào.</p>';
@@ -88,45 +75,40 @@
         }
 
         results.forEach(item => {
-            // Xử lý tiêu đề (Movie: title, TV: name)
-            const title = item.title || item.name; 
-            
-            // Xác định loại (media_type trả về từ multi-search)
-            const type = item.media_type;
-            
+            const title = item.name || item.title;
+
             const movieCard = document.createElement('div');
             movieCard.classList.add('movie-card');
-            
-            // Link chuyển trang bao gồm type
+
+            const slug = item.slug || item.id;
+            const type = item.type === 'series' ? 'tv' : 'movie';
             movieCard.onclick = () => {
-                window.location.href = `/movie/${item.title || item.name}?id=${item.id}&type=${type}`;
+                window.location.href = `/movie?slug=${slug}&type=${type}`;
             };
 
+            const posterUrl = item.poster_url || item.posterUrl || 'placeholder.jpg';
             movieCard.innerHTML = `
-                <img src="${item.poster_path ? IMG_URL + item.poster_path : 'placeholder.jpg'}" alt="${title}">
+                <img src="${posterUrl}" alt="${title}">
                 <h4>${title}</h4>
-                <p>${type === 'movie' ? 'Phim lẻ' : 'Phim bộ'}</p>
+                <p>${item.type === 'series' || item.type === 'Series' ? 'Phim bộ' : 'Phim lẻ'}</p>
             `;
             resultsGrid.appendChild(movieCard);
         });
     }
 
-    // --- HÀM GỌI DỮ LIỆU DROPDOWN ---
     async function fetchSearchSuggestions(query) {
-        const searchUrl = `${BASE_URL}/search/multi?api_key=${API_KEY}&language=vi-VN&query=${encodeURIComponent(query)}`;
+        const searchUrl = `${KKPHIM_BASE}/v1/api/tim-kiem?keyword=${encodeURIComponent(query)}`;
 
         try {
             const response = await fetch(searchUrl);
             const data = await response.json();
-            // Lọc người và lấy 5 kết quả đầu
-            const filtered = data.results.filter(item => item.media_type !== 'person').slice(0, data.results.length);
+            const filtered = data.data?.items || [];
             renderDropdown(filtered);
         } catch (error) {
             console.error('Lỗi search dropdown:', error);
         }
     }
 
-    // --- HÀM RENDER DROPDOWN ---
     function renderDropdown(items) {
         if (items.length === 0) {
             dropdown.style.display = 'none';
@@ -134,16 +116,18 @@
         }
 
         dropdown.innerHTML = items.map(item => {
-            const title = item.title || item.name;
-            const type = item.media_type;
-            const year = item.release_date ? item.release_date.split('-')[0] : (item.first_air_date ? item.first_air_date.split('-')[0] : 'N/A');
-
+            const title = item.name || item.title;
+            const year = item.year || new Date().getFullYear();
+            const slug = item.slug || item.id;
+            const type = item.type === 'series' ? 'tv' : 'movie';
+            const posterUrl = item.poster_url || item.posterUrl || 'placeholder.jpg';
+            console.log(item.type)
             return `
-                <div class="dropdown-item" onclick="window.location.href='/movie?id=${item.id}&type=${type}'">
-                    <img src="${item.poster_path ? IMG_URL + item.poster_path : 'placeholder.jpg'}" alt="${title}">
+                <div class="dropdown-item" onclick="window.location.href='/movie?slug=${slug}&type=${item.type}'">
+                    <img src="${"https://phimimg.com/" + posterUrl}" alt="${title}">
                     <div class="dropdown-item-info">
                         <h4>${title}</h4>
-                        <p>${year} - ${type === 'movie' ? 'Phim lẻ' : 'Phim bộ'}</p>
+                        <p>${year} - ${item.type === 'series' || item.tmdb?.type === 'tv' ? 'Phim bộ' : 'Phim lẻ'}</p>
                     </div>
                 </div>
             `;

@@ -17,22 +17,38 @@
 </section>
 
 <script>
-    const API_KEY = '17409b8620a1b64c8f444a06b2788a41';
-    const BASE_URL = 'https://api.themoviedb.org/3';
+    const KKPHIM_BASE = 'https://phimapi.com';
     const IMG_URL = 'https://image.tmdb.org/t/p/w500';
 
     let currentPage = 1;
-    let currentCategory = 'popular';
+    let currentCategory = 'new';
 
     const movieGrid = document.getElementById('movie-list-grid');
     const loadMoreBtn = document.getElementById('btn-load-more');
 
     async function fetchMovies(category, page = 1) {
-        const url = `${BASE_URL}/movie/${category}?api_key=${API_KEY}&language=vi-VN&page=${page}`;
+        let url = '';
+
+        if (category === 'now_playing' || category === 'new') {
+            // Phim lẻ mới nhất
+            url = `${KKPHIM_BASE}/danh-sach/phim-chieu-rap?page=${page}`;
+        } else if (category === 'top_rated') {
+            // Phim lẻ đánh giá cao
+            url = `${KKPHIM_BASE}/danh-sach/phim-le?page=${page}`;
+        } else if (category === 'upcoming') {
+            // Phim lẻ được xem nhiều
+            url = `${KKPHIM_BASE}/danh-sach/phim-le-hot?page=${page}`;
+        } else {
+            url = `${KKPHIM_BASE}/danh-sach/phim-chieu-rap?page=${page}`;
+        }
+
         try {
             const res = await fetch(url);
             const data = await res.json();
-            displayMovies(data.results, page === 1);
+            let movies = data.data?.items || data.items || [];
+            // Filter chỉ lấy phim lẻ (loại bỏ phim bộ/series)
+            movies = movies.filter(m => m.type !== 'series' && m.type !== 'Series');
+            displayMovies(movies, page === 1);
         } catch (error) {
             console.error("Lỗi:", error);
         }
@@ -44,15 +60,21 @@
         movies.forEach(movie => {
             const card = document.createElement('div');
             card.className = 'movie-card';
-            card.onclick = () => window.open(`/movie?id=${movie.id}&type=movie`, '_blank');
+            const slug = movie.slug || movie.id;
+            // Luôn mở phim lẻ với type='movie'
+            card.onclick = () => window.open(`/movie?slug=${slug}&type=movie`, '_blank');
+
+            const posterUrl = movie.poster_url || movie.posterUrl || '';
+            const title = movie.name || movie.title || '';
+            const year = movie.year || new Date().getFullYear();
 
             card.innerHTML = `
-            <div class="rating-badge"><i class="fas fa-star"></i> ${movie.vote_average.toFixed(1)}</div>
-            <img src="${movie.poster_path ? IMG_URL + movie.poster_path : 'placeholder.jpg'}" alt="${movie.title}">
+            <div class="rating-badge"><i class="fas fa-star"></i> ${(movie.rating || 0).toFixed(1)}</div>
+            <img src="${posterUrl || 'placeholder.jpg'}" alt="${title}">
             <div class="movie-card-info">
-                <h4>${movie.title}</h4>
+                <h4>${title}</h4>
                 <div class="meta">
-                    <span>${movie.release_date ? movie.release_date.split('-')[0] : 'N/A'}</span>
+                    <span>${year}</span>
                     <span>Phim lẻ</span>
                 </div>
             </div>
@@ -70,9 +92,11 @@
 
         fetchMovies(currentCategory, currentPage);
     }
+
     loadMoreBtn.addEventListener('click', () => {
         currentPage++;
         fetchMovies(currentCategory, currentPage);
     });
-    fetchMovies('popular');
+
+    fetchMovies('new');
 </script>
