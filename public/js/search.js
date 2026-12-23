@@ -110,7 +110,7 @@
         const [byTitle, byActor] = await Promise.allSettled([searchTitle(q), searchActor(q)]);
         if (input.value.trim() !== q) return; // người dùng đã gõ tiếp
 
-        const actors = (byActor.value?.actors || []).slice(0, 3).map((actor) => {
+        const actors = (byActor.value?.actors || []).slice(0, 5).map((actor) => {
             const visual = el('div', 'dropdown-actor-icon');
             visual.append(el('i', 'fas fa-user'));
             return createItem(actorUrl(actor.name), visual, actor.name, `Diễn viên - ${actor.count} phim`);

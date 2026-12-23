@@ -1,12 +1,5 @@
 const aliases = require('../config/actorAliases');
 
-let movies = [];
-try {
-    ({ movies } = require('../data/actor-index.json'));
-} catch (error) {
-    if (error.code !== 'MODULE_NOT_FOUND') throw error;
-    console.error('Chưa có data/actor-index.json, hãy chạy: npm run index:actors');
-}
 
 const PER_PAGE = 24;
 const MAX_ACTORS = 12;
@@ -47,7 +40,7 @@ function isPartialMatch(query, name) {
     )));
 }
 
-function buildEntries() {
+function buildEntries(movies) {
     const keyOf = (info) => (info.hasAccent ? info.compact : info.foldedCompact);
     const entries = new Map();
     // Các tên gọi khác nhau của cùng một người dùng chung một mục
@@ -67,7 +60,15 @@ function buildEntries() {
     return [...new Set(entries.values())].filter((entry) => entry.movies.size);
 }
 
-const entries = buildEntries();
+// Chỉ mục khá lớn nên chỉ nạp khi có người tìm kiếm lần đầu
+let index = null;
+function getIndex() {
+    if (!index) {
+        const { movies } = require('../data/actor-index.json');
+        index = { movies, entries: buildEntries(movies) };
+    }
+    return index;
+}
 
 const toMovie = ([slug, name, poster, year, type, quality, lang, rating]) => ({
     slug, name, poster_url: poster, year, type, quality, lang, tmdb: { vote_average: rating },
@@ -75,18 +76,20 @@ const toMovie = ([slug, name, poster, year, type, quality, lang, rating]) => ({
 
 /** Tìm phim theo tên diễn viên. `exact` = từ khóa là tên đầy đủ của một diễn viên. */
 function searchByActor(keyword, page = 1) {
+    const { movies, entries } = getIndex();
     const query = describe(keyword);
-    let matched = [];
-    let exact = false;
-    if (query.foldedCompact.length > 1) {
-        matched = entries.filter((e) => e.variants.some((v) => isSameName(query, v)));
-        exact = matched.length > 0;
-        if (!exact) matched = entries.filter((e) => e.variants.some((v) => isPartialMatch(query, v)));
-    }
-    matched.sort((a, b) => b.movies.size - a.movies.size);
+    const find = (matches) => (query.foldedCompact.length < 2 ? [] : entries)
+        .filter((entry) => entry.variants.some((name) => matches(query, name)))
+        .sort((a, b) => b.movies.size - a.movies.size);
 
-    const found = [...new Set(matched.flatMap((entry) => [...entry.movies]))]
-        .map((index) => movies[index])
+    const same = find(isSameName);
+    const exact = same.length > 0;
+    // "lee min" có thể là gõ dở "Lee Min-ho", nên luôn gợi ý thêm tên khớp một phần
+    const partial = find(isPartialMatch);
+    const matched = [...new Set([...same, ...partial])];
+
+    const found = [...new Set((exact ? same : partial).flatMap((entry) => [...entry.movies]))]
+        .map((i) => movies[i])
         .sort((a, b) => b[3] - a[3]);
     return {
         exact,
