@@ -1,15 +1,35 @@
+<%
+const path = locals.currentPath || '';
+const active = (prefix) => (prefix === '/' ? path === '/' : path.startsWith(prefix)) ? 'active' : '';
+const dropdowns = locals.taxonomy ? [
+    { base: '/the-loai', name: 'Thể Loại', items: taxonomy.genres },
+    { base: '/quoc-gia', name: 'Quốc Gia', items: taxonomy.countries },
+    { base: '/nam', name: 'Năm', items: taxonomy.years.slice(0, 18).map(y => ({ slug: y, name: y })) },
+] : [];
+%>
 <header id="navbar">
-    <button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu"><i class="fas fa-bars"></i></button>
 
     <div class="logo">Trộm<span>Phim</span></div>
 
     <nav id="nav-menu">
         <ul>
-            <li><a href="/" class="active">Trang chủ</a></li>
-            <li><a href="/movie-list">Phim Lẻ</a></li>
-            <li><a href="/tv-series">Phim Bộ</a></li>
-            <li><a href="/list-anime-series">Hoạt Hình</a></li>
-            <li><a href="/about">Về Tác Giả</a></li>
+            <li><a href="/" class="<%= active('/') %>">Trang chủ</a></li>
+            <li><a href="/danh-sach/phim-le" class="<%= active('/danh-sach/phim-le') %>">Phim Lẻ</a></li>
+            <li><a href="/danh-sach/phim-bo" class="<%= active('/danh-sach/phim-bo') %>">Phim Bộ</a></li>
+            <li><a href="/danh-sach/hoat-hinh" class="<%= active('/danh-sach/hoat-hinh') %>">Hoạt Hình</a></li>
+            <% dropdowns.forEach(menu => { %>
+            <li class="nav-dropdown">
+                <a href="/danh-muc#<%= menu.base.slice(1) %>" class="<%= active(menu.base + '/') %>" aria-haspopup="true"><%= menu.name %> <i class="fas fa-caret-down"></i></a>
+                <div class="nav-panel">
+                    <% menu.items.forEach(item => { %>
+                    <a href="<%= menu.base %>/<%= item.slug %>"><%= item.name %></a>
+                    <% }) %>
+                </div>
+            </li>
+            <% }) %>
+            <li><a href="/danh-muc" class="<%= active('/danh-muc') %>">Danh Mục</a></li>
+            <li><a href="/about" class="<%= active('/about') %>">Về Tác Giả</a></li>
         </ul>
     </nav>
 
@@ -21,13 +41,29 @@
 </header>
 
 <script>
+    const navbar = document.getElementById('navbar');
     const menuToggle = document.getElementById('menu-toggle');
     const navMenu = document.getElementById('nav-menu');
 
-    menuToggle.addEventListener('click', () => {
+    function toggleMenu() {
         navMenu.classList.toggle('active');
         const icon = menuToggle.querySelector('i');
         icon.classList.toggle('fa-bars');
         icon.classList.toggle('fa-times');
+    }
+    menuToggle.addEventListener('click', toggleMenu);
+
+    // Màn hình nhỏ không có hover: chạm để mở/đóng danh sách con
+    navMenu.querySelectorAll('.nav-dropdown > a').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            if (!matchMedia('(max-width: 1100px)').matches) return;
+            e.preventDefault();
+            link.parentElement.classList.toggle('open');
+        });
     });
+
+    // Nền tối khi cuộn để menu không lẫn vào nội dung
+    const updateNavbar = () => navbar.classList.toggle('scrolled', window.scrollY > 20);
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar();
 </script>

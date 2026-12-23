@@ -161,7 +161,7 @@
         document.getElementById('imdb-rating').innerHTML = `<i class="fas fa-star" style="color: #ffc107;"></i> ${ratingValue} / 10`;
 
         if (movie.category?.length) {
-            document.getElementById('det-genres').innerHTML = movie.category.map(g => `<span>${g.name}</span>`).join('');
+            document.getElementById('det-genres').innerHTML = movie.category.map(g => `<a href="/the-loai/${g.slug}"><span>${g.name}</span></a>`).join('');
         } else {
             document.getElementById('det-genres').innerHTML = '<span>Chưa cập nhật</span>';
         }
