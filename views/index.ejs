@@ -12,6 +12,7 @@
     <section class="movie-section">
         <div class="section-header">
             <h2>Phim Lẻ</h2>
+            <a class="see-all" href="/danh-sach/phim-le">Xem tất cả</a>
         </div>
         <div id="trending-grid" class="movie-grid">
         </div>
@@ -19,6 +20,7 @@
     <section class="movie-section">
         <div class="section-header">
             <h2>Phim Hành Động</h2>
+            <a class="see-all" href="/the-loai/hanh-dong">Xem tất cả</a>
         </div>
         <div id="newest-grid" class="movie-grid">
         </div>
@@ -27,6 +29,7 @@
     <section class="movie-section">
         <div class="section-header">
             <h2>Phim Hoạt Hình</h2>
+            <a class="see-all" href="/danh-sach/hoat-hinh">Xem tất cả</a>
         </div>
         <div id="top-rated-grid" class="movie-grid">
         </div>
@@ -35,6 +38,7 @@
     <section class="movie-section">
         <div class="section-header">
             <h2>Phim Khoa Học Viễn Tưởng</h2>
+            <a class="see-all" href="/the-loai/vien-tuong">Xem tất cả</a>
         </div>
         <div id="anime-tv-grid" class="movie-grid">
         </div>
@@ -42,6 +46,7 @@
     <section class="movie-section">
         <div class="section-header">
             <h2>Phim Cho Trẻ Em</h2>
+            <a class="see-all" href="/the-loai/tre-em">Xem tất cả</a>
         </div>
         <div id="anime-movie-grid" class="movie-grid">
         </div>
@@ -170,8 +175,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         fetchMovies(endpoints.newest, 'trending-grid');
-        fetchMovies(endpoints.actions, 'top-rated-grid');
-        fetchMovies(endpoints.cartoon, 'newest-grid');
+        fetchMovies(endpoints.actions, 'newest-grid');
+        fetchMovies(endpoints.cartoon, 'top-rated-grid');
         fetchMovies(endpoints.scifi, 'anime-tv-grid');
         fetchMovies(endpoints.forKids, 'anime-movie-grid');
     });

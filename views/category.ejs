@@ -1,0 +1,47 @@
+<link rel="stylesheet" href="/category.css">
+<%
+const filters = [
+    { key: 'list', label: 'Loại phim', items: taxonomy.lists },
+    { key: 'category', label: 'Thể loại', items: taxonomy.genres },
+    { key: 'country', label: 'Quốc gia', items: taxonomy.countries },
+    { key: 'year', label: 'Năm', items: taxonomy.years.map(y => ({ slug: String(y), name: y })) },
+    { key: 'lang', label: 'Ngôn ngữ', items: taxonomy.languages },
+];
+%>
+<main class="category-page" id="category-page" data-kind="<%= base.kind %>" data-value="<%= base.value %>">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Trang chủ</a> <span>/</span> <a href="/danh-muc">Danh mục</a> <span>/</span> <%= heading %>
+    </nav>
+    <div class="category-top">
+        <h1 class="category-heading"><%= heading %></h1>
+        <p class="category-count" id="category-count" aria-live="polite"></p>
+    </div>
+
+    <form class="category-filters" id="category-filters">
+        <% filters.forEach(filter => { %>
+        <label>
+            <span><%= filter.label %></span>
+            <select name="<%= filter.key %>">
+                <option value="">Tất cả</option>
+                <% filter.items.forEach(item => { %>
+                <option value="<%= item.slug %>"><%= item.name %></option>
+                <% }) %>
+            </select>
+        </label>
+        <% }) %>
+        <label>
+            <span>Sắp xếp</span>
+            <select name="sort">
+                <option value="">Mới cập nhật</option>
+                <option value="year-desc">Năm mới nhất</option>
+                <option value="year-asc">Năm cũ nhất</option>
+            </select>
+        </label>
+        <a class="category-reset" id="category-reset" hidden><i class="fas fa-rotate-left"></i> Xóa lọc</a>
+    </form>
+
+    <div class="movie-grid" id="category-grid"></div>
+    <div class="category-message" id="category-message" hidden></div>
+    <nav class="pagination" id="pagination" aria-label="Phân trang"></nav>
+</main>
+<script src="/js/category.js"></script>

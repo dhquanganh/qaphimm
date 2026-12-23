@@ -26,14 +26,20 @@ package.json   — metadata và script
 - `GET /` → trang chủ (`views/index.ejs`)
 - `GET /movie/:i` → chi tiết phim (`views/movieDetail.ejs`)
 - `GET /search` → tìm kiếm phim (`views/searchMovie.ejs`)
-- `GET /movie-list` → danh sách phim (`views/movieList.ejs`)
-- `GET /tv-series` → trang TV series (`views/TvSeries.ejs`)
+- `GET /danh-muc` → tất cả danh mục (`views/categories.ejs`)
+- `GET /danh-sach/:slug` → theo loại phim: phim mới, phim lẻ, phim bộ, hoạt hình, TV shows, chiếu rạp, vietsub, thuyết minh, lồng tiếng, subteam
+- `GET /the-loai/:slug` → theo thể loại
+- `GET /quoc-gia/:slug` → theo quốc gia
+- `GET /nam/:year` → theo năm phát hành
 
-Logic xử lý nằm trong `controllers/homeController.js`.
+Bốn trang danh mục dùng chung `views/category.ejs` và `public/js/category.js`, có bộ lọc và phân trang (`?category=&country=&year=&lang=&sort=&page=`).
+Các đường dẫn cũ `/movie-list`, `/tv-series`, `/list-anime-series` tự chuyển sang trang mới.
+
+Thể loại, quốc gia và năm lấy từ API KKPhim (`services/kkphim.js`, cache 6 giờ); khi API lỗi thì dùng danh sách dự phòng trong `config/taxonomy.js`.
 
 ## Cài đặt và chạy
 
-1. Cài đặt Node.js (phiên bản 16+).
+1. Cài đặt Node.js (phiên bản 18+).
 2. Từ thư mục gốc chạy:
    ```bash
    npm install

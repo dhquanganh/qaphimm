@@ -1,0 +1,22 @@
+<link rel="stylesheet" href="/category.css">
+<%
+const groups = [
+    { id: 'danh-sach', name: 'Loại phim', icon: 'fa-film', items: taxonomy.lists },
+    { id: 'the-loai', name: 'Thể loại', icon: 'fa-masks-theater', items: taxonomy.genres },
+    { id: 'quoc-gia', name: 'Quốc gia', icon: 'fa-earth-asia', items: taxonomy.countries },
+    { id: 'nam', name: 'Năm phát hành', icon: 'fa-calendar', items: taxonomy.years.map(y => ({ slug: y, name: y })) },
+];
+%>
+<main class="category-page">
+    <h1 class="category-heading">Danh Mục Phim</h1>
+    <% groups.forEach(group => { %>
+    <section class="category-group" id="<%= group.id %>">
+        <h2><i class="fas <%= group.icon %>"></i> <%= group.name %></h2>
+        <div class="category-tiles <%= group.id === 'nam' ? 'is-compact' : '' %>">
+            <% group.items.forEach(item => { %>
+            <a class="category-tile" href="/<%= group.id %>/<%= item.slug %>"><%= item.name %></a>
+            <% }) %>
+        </div>
+    </section>
+    <% }) %>
+</main>

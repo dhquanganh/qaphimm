@@ -13,24 +13,8 @@ class HomeController {
         res.render('searchMovie');
     }
 
-    movieList(req, res) {
-        res.render('movieList');
-    }
-
-    tvSeries(req, res) {
-        res.render('TvSeries');
-    }
-
     aboutPage(req, res) {
         res.render('author');
-    }
-
-    animeSeries(req, res) {
-        res.render('AnimeSeries');
-    }
-
-    animeMovie(req, res) {
-        res.render('AnimeMovie');
     }
 };
 
