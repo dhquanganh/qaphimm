@@ -1,0 +1,27 @@
+name: Cập nhật chỉ mục diễn viên
+
+on:
+  schedule:
+    - cron: '23 19 * * 0' # 2:23 sáng thứ Hai, giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-actor-index.js
+      - name: Commit nếu có thay đổi
+        run: |
+          git diff --quiet data && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Cập nhật chỉ mục diễn viên' data
+          git push

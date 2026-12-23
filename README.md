@@ -25,7 +25,8 @@ package.json   — metadata và script
 
 - `GET /` → trang chủ (`views/index.ejs`)
 - `GET /movie/:i` → chi tiết phim (`views/movieDetail.ejs`)
-- `GET /search` → tìm kiếm phim (`views/searchMovie.ejs`)
+- `GET /search?q=` → tìm theo tên phim và tên diễn viên (`views/searchMovie.ejs`)
+- `GET /api/search/actor?q=&page=` → JSON phim theo diễn viên
 - `GET /danh-muc` → tất cả danh mục (`views/categories.ejs`)
 - `GET /danh-sach/:slug` → theo loại phim: phim mới, phim lẻ, phim bộ, hoạt hình, TV shows, chiếu rạp, vietsub, thuyết minh, lồng tiếng, subteam
 - `GET /the-loai/:slug` → theo thể loại
@@ -36,6 +37,14 @@ Bốn trang danh mục dùng chung `views/category.ejs` và `public/js/category.
 Các đường dẫn cũ `/movie-list`, `/tv-series`, `/list-anime-series` tự chuyển sang trang mới.
 
 Thể loại, quốc gia và năm lấy từ API KKPhim (`services/kkphim.js`, cache 6 giờ); khi API lỗi thì dùng danh sách dự phòng trong `config/taxonomy.js`.
+
+## Tìm theo diễn viên
+
+API KKPhim không tìm được theo diễn viên, nên `services/actors.js` tra trong `data/actor-index.json`.
+
+- `npm run index:actors` lấy thêm các phim mới cập nhật vào chỉ mục (thêm `-- --full` để quét lại toàn bộ).
+- `.github/workflows/actor-index.yml` tự chạy lệnh trên mỗi tuần và commit kết quả.
+- `config/actorAliases.js` ghép các tên gọi khác nhau của cùng một người, ví dụ Thành Long và Jackie Chan.
 
 ## Cài đặt và chạy
 
