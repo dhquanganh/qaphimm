@@ -169,12 +169,12 @@
         // Cast
         if (movie.actor?.length) {
             document.getElementById('cast-list').innerHTML = movie.actor.map(a => `
-                    <div class="cast-item">
+                    <a class="cast-item" href="/search?q=${encodeURIComponent(a)}" title="Xem phim của diễn viên này">
                         <div style="width:100px;height:150px;background:#1e2128;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
                             <i class="fas fa-user-circle" style="font-size:3rem;color:#555;"></i>
                         </div>
                         <p>${a}</p>
-                    </div>
+                    </a>
                 `).join('');
         } else {
             document.getElementById('cast-list').innerHTML = '<p>Chưa có thông tin diễn viên</p>';

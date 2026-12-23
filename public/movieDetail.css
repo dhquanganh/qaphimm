@@ -190,6 +190,8 @@ main {
 }
 
 .cast-item {
+    color: inherit;
+    text-decoration: none;
     width: 100px;
     text-align: center;
 }

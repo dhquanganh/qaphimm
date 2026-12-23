@@ -1,138 +1,15 @@
-<div class="search-container-center">
-    <div class="search-box">
-        <input type="text" id="search-input" placeholder="Tìm kiếm phim..." aria-label="Search">
-        <button id="search-btn"><i class="fas fa-search"></i></button>
-
+<link rel="stylesheet" href="/category.css">
+<link rel="stylesheet" href="/search.css">
+<main class="search-page <%= keyword ? 'has-results' : '' %>" id="search-page" data-keyword="<%= keyword %>">
+    <form class="search-box" id="search-form" action="/search" role="search">
+        <input type="text" name="q" id="search-input" value="<%= keyword %>" autocomplete="off"
+            placeholder="Tìm theo tên phim hoặc diễn viên..." aria-label="Tìm theo tên phim hoặc diễn viên">
+        <button aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
         <div class="search-dropdown" id="search-dropdown"></div>
-    </div>
-</div>
+    </form>
 
-<script>
-    const KKPHIM_BASE = 'https://phimapi.com';
-    const IMG_URL = 'https://image.tmdb.org/t/p/w500';
-
-    const searchBtn = document.getElementById('search-btn');
-    const searchInput = document.getElementById('search-input');
-    const resultsGrid = document.getElementById('search-results-grid');
-    const dropdown = document.getElementById('search-dropdown');
-    let debounceTimer;
-
-    searchBtn.addEventListener('click', performSearch);
-
-    searchInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-            performSearch();
-        }
-    });
-
-    searchInput.addEventListener('input', function () {
-        clearTimeout(debounceTimer);
-        const query = this.value;
-
-        if (query.length < 2) {
-            dropdown.style.display = 'none';
-            return;
-        }
-
-        debounceTimer = setTimeout(() => {
-            fetchSearchSuggestions(query);
-        }, 500);
-    });
-
-    document.addEventListener('click', function (e) {
-        if (!e.target.closest('.search-box')) {
-            dropdown.style.display = 'none';
-        }
-    });
-
-    async function performSearch() {
-        const query = searchInput.value;
-        if (!query) return;
-
-        dropdown.style.display = 'none';
-
-        const searchUrl = `${KKPHIM_BASE}/v1/api/tim-kiem?keyword=${encodeURIComponent(query)}`;
-
-        try {
-            const response = await fetch(searchUrl);
-            const data = await response.json();
-
-            const results = data.data?.items || [];
-
-            renderResults(results);
-        } catch (error) {
-            console.error('Lỗi tìm kiếm:', error);
-            resultsGrid.innerHTML = '<p>Đã xảy ra lỗi khi tìm kiếm.</p>';
-        }
-    }
-
-    function renderResults(results) {
-        resultsGrid.innerHTML = '';
-
-        if (results.length === 0) {
-            resultsGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">Không tìm thấy kết quả nào.</p>';
-            return;
-        }
-
-        results.forEach(item => {
-            const title = item.name || item.title;
-
-            const movieCard = document.createElement('div');
-            movieCard.classList.add('movie-card');
-
-            const slug = item.slug || item.id;
-            const type = item.type === 'series' ? 'tv' : 'movie';
-            movieCard.onclick = () => {
-                window.location.href = `/movie?slug=${slug}&type=${type}`;
-            };
-
-            const posterUrl = item.poster_url || item.posterUrl || 'placeholder.jpg';
-            movieCard.innerHTML = `
-                <img src="${posterUrl}" alt="${title}">
-                <h4>${title}</h4>
-                <p>${item.type === 'series' || item.type === 'Series' ? 'Phim bộ' : 'Phim lẻ'}</p>
-            `;
-            resultsGrid.appendChild(movieCard);
-        });
-    }
-
-    async function fetchSearchSuggestions(query) {
-        const searchUrl = `${KKPHIM_BASE}/v1/api/tim-kiem?keyword=${encodeURIComponent(query)}`;
-
-        try {
-            const response = await fetch(searchUrl);
-            const data = await response.json();
-            const filtered = data.data?.items || [];
-            renderDropdown(filtered);
-        } catch (error) {
-            console.error('Lỗi search dropdown:', error);
-        }
-    }
-
-    function renderDropdown(items) {
-        if (items.length === 0) {
-            dropdown.style.display = 'none';
-            return;
-        }
-
-        dropdown.innerHTML = items.map(item => {
-            const title = item.name || item.title;
-            const year = item.year || new Date().getFullYear();
-            const slug = item.slug || item.id;
-            const type = item.type === 'series' ? 'tv' : 'movie';
-            const posterUrl = item.poster_url || item.posterUrl || 'placeholder.jpg';
-            console.log(item.type)
-            return `
-                <div class="dropdown-item" onclick="window.location.href='/movie?slug=${slug}&type=${item.type}'">
-                    <img src="${"https://phimimg.com/" + posterUrl}" alt="${title}">
-                    <div class="dropdown-item-info">
-                        <h4>${title}</h4>
-                        <p>${year} - ${item.type === 'series' || item.tmdb?.type === 'tv' ? 'Phim bộ' : 'Phim lẻ'}</p>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        dropdown.style.display = 'block';
-    }
-</script>
+    <div id="search-results"></div>
+    <p class="category-message" id="search-message" hidden></p>
+</main>
+<script src="/js/movie-card.js"></script>
+<script src="/js/search.js"></script>

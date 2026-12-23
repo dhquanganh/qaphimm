@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "index:actors": "node scripts/build-actor-index.js"
   },
   "keywords": [
     "nodejs",
